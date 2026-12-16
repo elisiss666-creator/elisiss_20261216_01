@@ -1754,8 +1754,9 @@ function answer(correct){
   if(!correct){
     const before=s.budget;
     if(before>0){
-      s.budget--;
-      s.penalty=`市府花了 1 點預算補救（${before} → ${s.budget}）。`;
+      const deducted=Math.min(before,5);
+      s.budget=before-deducted;
+      s.penalty='答錯扣除 '+deducted+' 點預算（'+before+' → '+s.budget+'）。';
     }else{
       const previous=s.stats.滿意;
       s.stats.滿意=Math.max(0,previous-2);

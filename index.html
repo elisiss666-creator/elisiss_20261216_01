@@ -1670,61 +1670,56 @@ s.plots=s.plots||s.buildings.slice(0,25).map(icon=>facilities.findIndex(f=>f[0]=
 s.served=s.served||[];s.missed=s.missed||[];s.plotWishes=s.plotWishes||{};
 function cityMap(){
  return `<div class="city-scroll"><div class="city-board"><img src="${cityArt}" alt="河灣市五區城市底圖"><div class="map-note">${s.plots.filter(v=>v!=null).length}／25</div>${lots.map(([x,y],i)=>{
- const f=s.plots[i];return `<button class="site ${f!=null?'occupied':''}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}" onclick="placeBuilding(${i})" aria-label="${f!=null?facilities[f][1]:'第 '+(i+1)+' 塊空地'}">${f!=null?`<img src="${buildingArt[f]}" alt="${facilities[f][1]}">`:'＋'}</button>`;
+ const f=s.plots[i],replaceable=f!=null&&s.plotWishes[i]==null;
+ return `<button class="site ${f!=null?'occupied':''} ${replaceable?'replaceable':''}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}" onclick="placeBuilding(${i})" aria-label="${f!=null?(replaceable?'替換舊建築 '+facilities[f][1]:facilities[f][1]):'第 '+(i+1)+' 塊空地'}">${f!=null?`<img src="${buildingArt[f]}" alt="${facilities[f][1]}">`:'＋'}</button>`;
  }).join('')}</div></div>`;
 }
 function placeBuilding(index){
- if(s.phase!=='build'||s.pending==null||s.plots[index]!=null)return;
- const f=facilities[s.pending];if(s.budget<f[2])return;
- s.budget-=f[2];s.plots[index]=s.pending;s.buildings.push(f[0]);
- for(const [,key,value] of f[3].matchAll(/(滿意|公平|安全|環境|交通) \+(\d+)/g))s.stats[key]=Math.min(100,s.stats[key]+Number(value));
- const match=pendingWish().find(({letter})=>letter.facility===f[1]);
- if(match){s.served.push(match.i);s.plotWishes[index]=match.i;s.news=match.letter.reply+'這塊地承接了第 '+(match.i+1)+' 件委託。';playSound('finish')}
- else{s.news=f[1]+'已落成，但目前沒有對應的居民委託。';playSound('place')}
- s.pending=null;next();
+ if(s.phase!=='build'||s.pending==null)return;
+ const active=pendingWish()[0],f=facilities[s.pending];
+ if(!active||active.letter.facility!==f[1]){if(active)councilBlockBuilding(f,active);return}
+ const old=s.plots[index],replaceable=old!=null&&s.plotWishes[index]==null;
+ if(old!=null&&!replaceable)return;
+ if(s.budget<f[2])return;
+ s.budget-=f[2];s.plots[index]=s.pending;if(!replaceable)s.buildings.push(f[0]);
+ for(const [,key,value] of f[3].matchAll(/(滿意|公平|安全|環境|交通) +(\d+)/g))s.stats[key]=Math.min(100,s.stats[key]+Number(value));
+ s.served.push(active.i);s.plotWishes[index]=active.i;
+ s.news=letters[active.i].reply+'下一位居民的陳情即將到來。';playSound('finish');
+ s.pending=null;s.offers=null;const nextId=activeWishIndex();s.pendingWishNotice=nextId>=0?nextId:null;next();
 }
-const currentLetter=()=>letters[Math.min(24,Math.floor(s.done/2))];
+const activeWishIndex=()=>letters.findIndex((_,i)=>!s.served.includes(i));
+const currentLetter=()=>letters[Math.max(0,activeWishIndex())];
 function fulfilled(letter){return s.served.includes(letters.indexOf(letter))}
-function pendingWish(){const n=Math.floor(s.done/2);return letters.map((letter,i)=>({letter,i})).filter(({i})=>i<=n&&!s.served.includes(i)&&!s.missed.includes(i)&&s.done<2*i+3)}
+function pendingWish(){const i=activeWishIndex();return i<0?[]:[{letter:letters[i],i}]}
+if(!s.stats)s.stats={滿意:50,環境:50,公平:50,安全:50,交通:50};
+if(!Array.isArray(s.served))s.served=[];
+if(!Array.isArray(s.plots)||s.plots.length!==25)s.plots=Array(25).fill(null);
+if(!s.plotWishes)s.plotWishes={};
+if(!Array.isArray(s.order)||s.order.length===0)s.order=shuffle([...qs.keys()]);
+if(s.rulesVersion!==2){s.rulesVersion=2;s.offers=null;s.pending=null;s.missed=[];s.pendingExpiredNotice=null;const nextId=activeWishIndex();s.pendingWishNotice=s.started&&nextId>=0?nextId:null;s.gameOver=s.stats.滿意<20;save()}
 const avatarByWish=[2,1,0,4,1,2,0,3,1,0,1,0,4,2,1,3,1,2,0,4,5,1,3,2,1];
 function letterCard(){
-  const l=(pendingWish().at(0)||{letter:currentLetter()}).letter;
-  const id=letters.indexOf(l);
-  return `<article class="wish-strip"><img class="resident-avatar" src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><span class="wish-number">第 ${id+1} 個心願</span><div class="wish-text"><strong>${l.who}希望：${l.need}</strong><span>${fulfilled(l)?'心願已完成':s.missed.includes(id)?'這件陳情已逾期':'需在 3 回合內回應居民心願。'}</span></div><span class="wish-status ${fulfilled(l)?'fulfilled':''}">${fulfilled(l)?'✓ 已完成':s.missed.includes(id)?'已逾期':'待回應'}</span></article>`;
+ const active=pendingWish()[0];if(!active)return '';
+ const {letter:l,i:id}=active;
+ return `<article class="wish-strip"><img class="resident-avatar" src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><span class="wish-number">第 ${id+1} 個心願</span><div class="wish-text"><strong>${l.who}希望：${l.need}</strong><span>持續等待市府提出能解決問題的建設</span></div><span class="wish-status">待回應</span></article>`;
 }
 function showWishNotice(){
-  const id=s.pendingWishNotice;
-  if(!Number.isInteger(id)||id<0||id>=letters.length)return;
-  const l=letters[id];
-  const overlay=document.createElement('div');
-  overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','wish-dialog-title');
-  overlay.innerHTML=`<div class="wish-dialog"><small>新的居民心願 · 第 ${id+1} 件</small><div class="wish-dialog-main"><img src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><div><h2 id="wish-dialog-title">${l.who}來到市長辦公室</h2><p>「${l.quote}」</p></div></div><p class="wish-dialog-deadline">需在 3 回合內回應居民心願。</p><button id="wish-read">我知道了，開始處理</button></div>`;
-  app.append(overlay);
-  const button=overlay.querySelector('#wish-read');button.focus();
-  button.onclick=()=>{s.pendingWishNotice=null;save();overlay.remove();showMissedWishNotice()};
-}
-function showMissedWishNotice(){
-  const notice=s.pendingExpiredNotice;
-  if(!notice||!Array.isArray(notice.ids)||notice.ids.length===0)return;
-  if(Number.isInteger(s.pendingWishNotice)&&s.pendingWishNotice>=0)return;
-  const names=notice.ids.map(id=>letters[id]?.who).filter(Boolean).join('、');
-  const overlay=document.createElement('div');
-  overlay.className='wish-overlay';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','missed-dialog-title');
-  overlay.innerHTML=`<div class="wish-dialog"><small>居民陳情逾期通知</small><div class="wish-dialog-main"><img src="${residentAvatars[avatarByWish[notice.ids[0]]]}" alt="${names}"><div><h2 id="missed-dialog-title">這件陳情還沒有解決</h2><p>${names}的心願超過 3 回合期限，這次未能完成回應。</p></div></div><p class="wish-dialog-deadline">居民滿意度 -${notice.penalty}（${notice.before} → ${notice.after}）。</p><button id="missed-read">我知道了</button></div>`;
-  app.append(overlay);
-  const button=overlay.querySelector('#missed-read');button.focus();
-  button.onclick=()=>{s.pendingExpiredNotice=null;save();overlay.remove()};
+ const id=s.pendingWishNotice;if(!Number.isInteger(id)||id<0||id>=letters.length)return;
+ const l=letters[id],overlay=document.createElement('div');
+ overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','wish-dialog-title');
+ overlay.innerHTML=`<div class="wish-dialog"><small>新的居民陳情 · 第 ${id+1} 件</small><div class="wish-dialog-main"><img src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><div><h2 id="wish-dialog-title">${l.who}來到市長辦公室</h2><p>「${l.quote}」</p></div></div><p class="wish-dialog-deadline">這件陳情會持續等待，直到市府提出能解決問題的建設。</p><button id="wish-read">我知道了，開始處理</button></div>`;
+ app.append(overlay);const button=overlay.querySelector('#wish-read');button.focus();button.onclick=()=>{s.pendingWishNotice=null;save();overlay.remove()};
 }
 let showingHome=true;
 function goHome(){showingHome=true;save();render()}
 function newGame(name){
-  s={started:true,name,order:shuffle([...qs.keys()]),idx:0,done:0,wrong:0,phase:'quiz',budget:10,score:0,
+  s={started:true,name,rulesVersion:2,gameOver:false,order:shuffle([...qs.keys()]),idx:0,done:0,wrong:0,phase:'quiz',budget:10,score:0,
      stats:{滿意:50,環境:50,公平:50,安全:50,交通:50},plots:Array(25).fill(null),plotWishes:{},pending:null,offers:null,buildings:[],served:[],missed:[],pendingWishNotice:0,complaint:0,helps:3};
   showingHome=false;save();playSound('page');render();
 }
 function render(){
   if(showingHome||!s.started){
-    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><p>每兩題會收到一件新的居民陳情。答對可取得預算，選擇建設並放在地圖空地上。每塊地最多承接一件委託。</p><label>市長姓名<input id="name" maxlength="30" required placeholder="請輸入姓名" value="${s.started?String(s.name||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;'):''}"></label><div class="home-actions">${s.started?`<button id="continue">繼續 ${s.name||'小市長'}的城市 · ${s.done}/50</button>`:''}<button id="new-game" class="secondary">${s.started?'重新開始新局':'開始新挑戰'}</button></div></div><img class="home-board" src="${cityArt}" alt="繽紛五區城市建設棋盤"></section>`;
+    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><p>居民陳情會依序出現，解決後才迎接下一位。答對可獲預算；不符建設會被議員否決並扣滿意度 5。解決 25 件心願可領證書；滿意度低於 20 將遭罷免。</p><label>市長姓名<input id="name" maxlength="30" required placeholder="請輸入姓名" value="${s.started?String(s.name||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;'):''}"></label><div class="home-actions">${s.started?`<button id="continue">繼續 ${s.name||'小市長'}的城市 · ${s.done}/50</button>`:''}<button id="new-game" class="secondary">${s.started?'重新開始新局':'開始新挑戰'}</button></div></div><img class="home-board" src="${cityArt}" alt="繽紛五區城市建設棋盤"></section>`;
     const nameBox=document.querySelector('#name');
     document.querySelector('#new-game').onclick=()=>{
       const name=nameBox.value.trim();if(!name){nameBox.focus();nameBox.reportValidity();return}
@@ -1734,10 +1729,16 @@ function render(){
     if(s.started)document.querySelector('#continue').onclick=()=>{showingHome=false;render()};
     return;
   }
-  if(s.done>=50){
-    app.innerHTML=`<section class="report"><small>任期最後一天 · 河灣市民大會</small><h1>25 封信的回音</h1><p>市長完成 50 道考驗，得到 ${s.score} 分。居民帶著當初的信回到會場，你的城市回應了 ${letters.filter(fulfilled).length}／25 個心願。</p>${letters.map(l=>`<article class="letter"><strong>${l.who} · ${fulfilled(l)?'心願達成':'尚未完成'}</strong><p>${fulfilled(l)?l.reply:'居民心願：'+l.need}</p></article>`).join('')}${s.served.length===25?`<section class="certificate"><img src="${certificateArt}" alt="城市小市長榮譽證書"><div class="certificate-fields"><b>${s.name}</b><span>河灣市</span><span>${s.score} 分</span><span>${new Date().toLocaleDateString('zh-TW')}</span></div><button onclick="window.print()">列印／另存證書</button></section>`:`<p class="certificate-locked">完成 25 件居民心願才能領取證書，目前 ${s.served.length}／25 件。</p>`}<button onclick="goHome()">回首頁</button></section>`;return;
+  if(s.gameOver||s.stats.滿意<20){
+ s.gameOver=true;save();
+ app.innerHTML=`<section class="report"><small>河灣市民大會 · 罷免連署</small><h1>市長任期提前結束</h1><p>居民滿意度降到 ${s.stats.滿意}，低於 20。民眾聯署罷免通過，這一任城市建設暫告一段落。</p><p>這次成功解決 ${s.served.length}／25 件居民陳情。</p><button id="restart-game">重新開始</button></section>`;
+ document.querySelector('#restart-game').onclick=()=>newGame(s.name||'小市長');return;
+}
+if(s.served.length>=25){
+    app.innerHTML=`<section class="report"><small>任期最後一天 · 河灣市民大會</small><h1>25 封信的回音</h1><p>市長完成 ${s.done} 回合知識挑戰，成功回應 25 件居民陳情，獲得 ${s.score} 分。</p>${letters.map(l=>`<article class="letter"><strong>${l.who} · ${fulfilled(l)?'心願達成':'尚未完成'}</strong><p>${fulfilled(l)?l.reply:'居民心願：'+l.need}</p></article>`).join('')}${s.served.length===25?`<section class="certificate"><img src="${certificateArt}" alt="城市小市長榮譽證書"><div class="certificate-fields"><b>${s.name}</b><span>河灣市</span><span>${s.score} 分</span><span>${new Date().toLocaleDateString('zh-TW')}</span></div><button onclick="window.print()">列印／另存證書</button></section>`:`<p class="certificate-locked">完成 25 件居民心願才能領取證書，目前 ${s.served.length}／25 件。</p>`}<button onclick="goHome()">回首頁</button></section>`;return;
   }
-  const q=qs[s.order[s.idx]];app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="sound-toggle" class="sound-toggle" onclick="toggleSound()">${soundEnabled?'🔊 音效開':'🔇 音效關'}</button><span>進度 ${s.done}/50　｜　已解決 ${s.served.length} 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;showWishNotice();showMissedWishNotice();if(s.phase==="build"){action();return}
+  if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
+  const q=qs[s.order[s.idx]];app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="sound-toggle" class="sound-toggle" onclick="toggleSound()">${soundEnabled?'🔊 音效開':'🔇 音效關'}</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;showWishNotice();if(s.phase==="build"){action();return}
   if(s.phase==="review" || s.wrong>0){
     if(s.phase!=="review"){
       s.phase="review";s.penalty="先前作答的扣款已記入城市紀錄。";save();
@@ -1755,7 +1756,7 @@ function wrongReview(q){
     : q.ans.map(key=>labels.get(key));
   const list=q.type.includes('排序')?'ol':'ul';
   const panel=document.querySelector('#feedback');
-  panel.innerHTML=`<section class="bad" role="status"><h3>本題答錯 · 0 分</h3><strong>正確答案</strong><${list}>${lines.map(line=>`<li>${line}</li>`).join('')}</${list}><p>${q.note}</p><p><b>本回合暫停建設。</b>${s.penalty}</p><button id="continue">${s.idx===49?'看市民大會結果':'前往下一題'}</button><small aria-live="polite"></small></section>`;
+  panel.innerHTML=`<section class="bad" role="status"><h3>本題答錯 · 0 分</h3><strong>正確答案</strong><${list}>${lines.map(line=>`<li>${line}</li>`).join('')}</${list}><p>${q.note}</p><p><b>本回合暫停建設。</b>${s.penalty}</p><button id="continue">繼續答題</button><small aria-live="polite"></small></section>`;
   const button=panel.querySelector('button');
   let visibleTime=0, last=performance.now();
   function count(){
@@ -1794,41 +1795,34 @@ function answer(correct){
 }
 function showPlacement(){
   const panel=app.querySelector('.quiz');
-  panel.innerHTML=`<h2>把${facilities[s.pending][1]}蓋在哪裡？</h2><p>點選底圖上的「＋」空地。每座新建築最多完成一件相符的居民委託，放置後才會扣除預算。</p><button id="back-build">返回建設選擇</button>`;
+  panel.innerHTML=`<h2>把${facilities[s.pending][1]}蓋在哪裡？</h2><p>這項建設對應目前居民的陳情。點選空地放置，建設完成後居民心願才算解決。</p><button id="back-build">返回建設選擇</button>`;
   panel.querySelector('#back-build').onclick=()=>{s.pending=null;save();action()};
 }
+function councilBlockBuilding(f,wish){
+ const before=s.stats.滿意;s.stats.滿意=Math.max(0,before-5);s.gameOver=s.stats.滿意<20;s.pending=null;
+ s.news=`議員提出刪除「${f[1]}」建設經費的提案，建設遭到阻擋。`;save();playSound('retry');
+ const overlay=document.createElement('div');overlay.className='wish-overlay';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','council-dialog-title');
+ overlay.innerHTML=`<div class="wish-dialog"><small>市議會 · 建設經費審查</small><div class="wish-dialog-main"><img src="art/議員異議.png" alt="提出異議的議員" style="width:150px;height:190px;object-fit:contain;flex-shrink:0"><div><h2 id="council-dialog-title">議員提出刪除經費動議</h2><p>「${f[1]}無法解決${wish?.letter?.who||'居民'}的陳情，我提案刪除本案建設經費。」</p></div></div><p class="wish-dialog-deadline">本次建設遭否決，未能落地；居民滿意度 -5（${before} → ${s.stats.滿意}）。請再答對一題，才能提出下一個建設方案。</p><button id="council-read">我知道了</button></div>`;
+ app.append(overlay);const button=overlay.querySelector('#council-read');button.focus();button.onclick=()=>{overlay.remove();if(s.gameOver)render();else next()};
+}
 function action(){
-  if(s.pending!=null){showPlacement();return}
-  const active=pendingWish().map(item=>item.letter);
-  const relevant=shuffle([...new Set(active.map(l=>facilities.findIndex(f=>f[1]===l.facility)))]);
-  const featured=relevant.length?facilities[relevant[0]]:shuffle(facilities)[0];
-  if(!Array.isArray(s.offers))s.offers=shuffle([featured,...shuffle(facilities.filter(f=>f!==featured)).slice(0,4)]).map(f=>facilities.indexOf(f));
-  const picks=s.offers.map(i=>facilities[i]);save();
-  const panel=app.querySelector('.quiz');
-  panel.innerHTML=`<small>市政會議 · 可用預算 ${s.budget}</small><h2>這筆錢要先幫誰？</h2>${picks.map((f,i)=>{const buildingIndex=facilities.indexOf(f);return `<button class="option build" data-index="${i}" ${f[2]>s.budget?'disabled':''}><img class="build-thumb" src="${buildingArt[buildingIndex]}" alt=""><span class="build-copy"><b>${f[1]} · 費用 ${f[2]}</b><br>${uses[buildingIndex]}<br><small>${f[3]}</small></span></button>`}).join('')}<button class="option" id="reserve">保留預算，留待下次會議</button>`;
-
-  panel.querySelectorAll('.build').forEach(button=>button.onclick=()=>{
-    if(s.plots.filter(v=>v!=null).length>=25){alert('25 塊空地已用完。');return}
-    s.pending=facilities.indexOf(picks[Number(button.dataset.index)]);save();
-    showPlacement();
-    document.querySelector('.city-scroll').scrollIntoView({behavior:'smooth',block:'center'});
-  });
-  panel.querySelector('#reserve').onclick=()=>{s.news='這次保留了預算。下次開會時，還能回頭處理未完成的心願。';next()};
+ if(s.pending!=null){showPlacement();return}
+ const active=pendingWish()[0];if(!active){render();return}
+ const target=facilities.findIndex(f=>f[1]===active.letter.facility);if(target<0)throw new Error('陳情沒有對應的建設：'+active.letter.facility);
+ if(!Array.isArray(s.offers)||s.offers.length!==5||!s.offers.includes(target))s.offers=shuffle([target,...shuffle(facilities.map((_,i)=>i).filter(i=>i!==target)).slice(0,4)]);
+ const picks=s.offers.map(i=>facilities[i]);save();const panel=app.querySelector('.quiz');
+ panel.innerHTML=`<small>市政會議 · 可用預算 ${s.budget}</small><h2>哪一項建設能回應這位居民？</h2>${picks.map((f,i)=>{const buildingIndex=facilities.indexOf(f);return `<button class="option build" data-index="${i}" ${f[2]>s.budget?'disabled':''}><img class="build-thumb" src="${buildingArt[buildingIndex]}" alt=""><span class="build-copy"><b>${f[1]} · 費用 ${f[2]}</b><br>${uses[buildingIndex]}<br><small>${f[3]}</small></span></button>`}).join('')}<button class="option" id="reserve">暫緩建設，先答下一題</button>`;
+ panel.querySelectorAll('.build').forEach(button=>button.onclick=()=>{
+  const selected=facilities.indexOf(picks[Number(button.dataset.index)]);if(selected!==target){councilBlockBuilding(facilities[selected],active);return}
+  if(s.plots.filter(v=>v!=null).length>=25&&!s.plots.some((v,i)=>v!=null&&s.plotWishes[i]==null)){alert('25 塊空地已用完。');return}
+  s.pending=selected;save();showPlacement();document.querySelector('.city-scroll').scrollIntoView({behavior:'smooth',block:'center'});
+ });
+ panel.querySelector('#reserve').onclick=()=>{s.news='這次暫緩建設，居民陳情仍會保留。';next()};
 }
 function next(){
  s.phase="quiz";s.offers=null;s.pending=null;s.done++;s.idx++;s.wrong=0;
- if(s.done<50&&s.done%2===0)s.pendingWishNotice=s.done/2;
- const expired=[];
- for(let i=0;i<letters.length;i++){
-  if(s.done>=2*i+3&&!s.served.includes(i)&&!s.missed.includes(i)){s.missed.push(i);expired.push(i)}
- }
- if(expired.length){
-  const before=s.stats.滿意;
-  const penalty=Math.min(before,5*expired.length);
-  s.stats.滿意=Math.max(0,before-5*expired.length);
-  s.pendingExpiredNotice={ids:expired,before,after:s.stats.滿意,penalty};
-  playSound('retry');
- }
+ if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
+ if(s.stats.滿意<20)s.gameOver=true;
  save();render()
 }
 render();

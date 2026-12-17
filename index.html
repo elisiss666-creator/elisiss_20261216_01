@@ -1640,13 +1640,13 @@ buildingArt.push(...["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAY0AAAGMCAYA
 facilities.push(...[['📶','公共 Wi-Fi 安全站',3,'安全 +6、公平 +2'],['🔐','個資諮詢中心',4,'安全 +8、公平 +2'],['📢','防詐宣導中心',3,'安全 +6、滿意 +3'],['🪪','數位身分服務站',4,'公平 +6、安全 +4'],['🤖','AI 素養教室',4,'公平 +7、滿意 +3'],['♿','無障礙數位服務站',4,'公平 +8、滿意 +2'],['📰','媒體識讀中心',3,'公平 +5、安全 +4']]);
 const makeFacilitySprite=(glyph,bg,accent)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="'+accent+'"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><rect x="7" y="7" width="186" height="186" rx="34" fill="'+bg+'"/><ellipse cx="100" cy="170" rx="67" ry="13" fill="#24445a" opacity=".16"/><path d="M42 78 100 43l58 35v78H42z" fill="url(#g)" stroke="'+accent+'" stroke-width="5" stroke-linejoin="round"/><path d="M34 81 100 36l66 45H34z" fill="'+accent+'"/><rect x="57" y="91" width="25" height="25" rx="5" fill="#e9f8ff" stroke="#ffffff" stroke-width="3"/><rect x="90" y="91" width="25" height="25" rx="5" fill="#e9f8ff" stroke="#ffffff" stroke-width="3"/><rect x="123" y="91" width="20" height="25" rx="5" fill="#e9f8ff" stroke="#ffffff" stroke-width="3"/><path d="M84 156v-30a16 16 0 0 1 32 0v30" fill="#fff8e7" stroke="'+accent+'" stroke-width="4"/><circle cx="145" cy="54" r="31" fill="#fff" stroke="'+accent+'" stroke-width="4"/><text x="145" y="68" text-anchor="middle" font-family="Segoe UI Emoji,Apple Color Emoji,sans-serif" font-size="36">'+glyph+'</text></svg>');
 buildingArt.push(
-  makeFacilitySprite('📶','#eaf6ff','#2684c6'),
-  makeFacilitySprite('🔐','#eef1ff','#5965bd'),
-  makeFacilitySprite('📢','#fff1e6','#e17b37'),
-  makeFacilitySprite('🪪','#edf8f2','#349878'),
-  makeFacilitySprite('🤖','#eef8ff','#438ec7'),
-  makeFacilitySprite('♿','#f1f5ff','#566fbc'),
-  makeFacilitySprite('📰','#fff7e8','#cf9b32')
+  'art/building-public-wifi.webp',
+  'art/building-data-advice.webp',
+  'art/building-anti-fraud.webp',
+  'art/building-digital-identity.webp',
+  'art/building-ai-literacy.webp',
+  'art/building-accessible-digital.webp',
+  'art/building-media-literacy.webp'
 );
 let soundEnabled=localStorage.cityMayorSound!=='off';
 function playSound(name){

@@ -1658,7 +1658,7 @@ function playSound(name){
  try{const clip=new Audio(gameSounds[name]);clip.volume=.42;clip.play().catch(()=>{});}catch(e){}
 }
 function toggleSound(){soundEnabled=!soundEnabled;localStorage.cityMayorSound=soundEnabled?'on':'off';const b=document.getElementById('sound-toggle');if(b)b.textContent=soundEnabled?'🔊 音效開':'🔇 音效關'}
-const app=document.getElementById('app');let s=JSON.parse(localStorage.cityMayor50||'null')||{started:false,done:0,score:0,budget:10,stats:{滿意:50,環境:50,公平:50,安全:50,交通:50},buildings:[],complaint:0,helps:3};
+const app=document.getElementById('app');let s=JSON.parse(localStorage.cityMayor50||'null')||{started:false,done:0,score:0,budget:10,stats:{滿意:35,環境:50,公平:50,安全:50,交通:50},buildings:[],complaint:0,helps:3};
 function save(){localStorage.cityMayor50=JSON.stringify(s)}function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}const letters = [
   {who:'小禾',title:'沒有手機的那一站',quote:'放學後，我陪阿公到站牌下等車。別人看一眼手機就知道公車還有多久，阿公只能一直望著路口。',need:'讓沒帶手機的人也看得到公車到站時間',facility:'公車站',reply:'阿公指著新站牌說：「還有六分鐘，我們可以坐下來等了。」'},
   {who:'早餐店的林姨',title:'群組裡的停水通知',quote:'昨晚有人傳「明天停水」，我急著裝了好幾桶。後來才發現，那張公告是去年的。下次我能找誰一起查？',need:'設一處有人協助居民查公告的地方',facility:'圖書館',reply:'林姨帶著截圖進館，和館員一起找到了自來水公司的公告，也看懂了日期。'},
@@ -1696,7 +1696,7 @@ const activeWishIndex=()=> (Array.isArray(s.wishOrder)?s.wishOrder:letters.map((
 const currentLetter=()=>letters[Math.max(0,activeWishIndex())];
 function fulfilled(letter){return s.served.includes(letters.indexOf(letter))}
 function pendingWish(){const i=activeWishIndex();return i<0?[]:[{letter:letters[i],i}]}
-if(!s.stats)s.stats={滿意:50,環境:50,公平:50,安全:50,交通:50};
+if(!s.stats)s.stats={滿意:35,環境:50,公平:50,安全:50,交通:50};
 if(!Array.isArray(s.served))s.served=[];
 if(!Array.isArray(s.plots)||s.plots.length!==25)s.plots=Array(25).fill(null);
 if(!s.plotWishes)s.plotWishes={};
@@ -1731,7 +1731,7 @@ let showingHome=true;
 function goHome(){showingHome=true;save();render()}
 function newGame(name){
   s={started:true,name,rulesVersion:3,gameOver:false,order:shuffle([...qs.keys()]),wishOrder:shuffle(letters.map((_,i)=>i)),idx:0,done:0,wrong:0,phase:'quiz',budget:10,score:0,
-     stats:{滿意:50,環境:50,公平:50,安全:50,交通:50},plots:Array(25).fill(null),plotWishes:{},pending:null,pendingThanks:null,offers:null,buildings:[],served:[],missed:[],tutorialPending:true,pendingWishNotice:null,complaint:0,helps:3};
+     stats:{滿意:35,環境:50,公平:50,安全:50,交通:50},plots:Array(25).fill(null),plotWishes:{},pending:null,pendingThanks:null,offers:null,buildings:[],served:[],missed:[],tutorialPending:true,pendingWishNotice:null,complaint:0,helps:3};
   s.pendingWishNotice=s.wishOrder[0];showingHome=false;save();playSound('page');render();
 }
 function render(){

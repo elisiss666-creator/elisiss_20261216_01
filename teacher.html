@@ -4,36 +4,36 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#edf5ee;color:#173f4b}header{padding:24px max(24px,calc((100vw - 1200px)/2));background:#174e51;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px}header a{color:white}h1{margin:6px 0;font-size:28px}small{letter-spacing:.04em}main{max-width:1200px;margin:30px auto;padding:0 22px}section{background:#fffef7;padding:26px;border:1px solid #d2e1d5;border-radius:22px;margin:20px 0;box-shadow:0 7px 20px #174e5109}#login{max-width:500px;margin:60px auto}label{display:block;margin:16px 0;font-weight:700}input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #abc7c2}input{width:100%;margin-top:6px}button{background:#197c7d;color:white;cursor:pointer;border:0;font-weight:700}button:disabled{opacity:.55;cursor:wait}button.secondary{background:#e4eee7;color:#174e51}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.cards div{padding:22px;background:#fffef7;border-radius:16px;border-bottom:5px solid #dfb558}.cards b{display:block;font-size:30px;margin-top:12px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #dce7df}th{background:#edf5ee}p{line-height:1.7}.notice{color:#9d3b24;font-weight:700;min-height:1.5em}#updated{color:#576e6b}h2{font-size:22px}.empty{padding:20px}#logout{background:#fff;color:#174e51}[hidden]{display:none!important}@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}header{align-items:flex-start}section{padding:16px}h1{font-size:22px}}
 </style>
 <header><div><small>河灣市 · 教學管理中心</small><h1>城市小市長教師後台</h1></div><div class="controls"><a href="./">回遊戲首頁</a><button id="logout" hidden>登出</button></div></header>
-<main><section id="login"><h2>教師登入</h2><p>請使用已授權的教師信箱與密碼。</p><form id="form"><label>電子郵件<input id="email" type="email" autocomplete="username" required></label><label>密碼<input id="password" type="password" autocomplete="current-password" required></label><button id="signin">登入後台</button></form><p class="notice" id="login-message" role="status"></p></section>
+<main><section id="login"><h2>教師登入</h2><p>請輸入教師密碼，查看班級學習紀錄。</p><form id="form"><label>密碼<input id="password" type="password" autocomplete="current-password" required></label><button id="signin">登入後台</button></form><p class="notice" id="login-message" role="status"></p></section>
 <div id="dashboard" hidden><div class="controls"><label>選擇班級 <select id="class"><option value="">全校</option></select></label><button id="refresh">更新資料</button><button id="export" class="secondary">匯出本班 CSV</button></div><p id="updated"></p><p id="message" class="notice" role="status"></p><div id="cards" class="cards"></div>
 <section><h2>各班通關概況</h2><div class="scroll"><table><thead><tr><th>班級</th><th>學生人數</th><th>曾開局</th><th>已通關</th><th>通關比例</th></tr></thead><tbody id="classes"></tbody></table></div></section>
 <section><h2>學生遊戲紀錄</h2><p>「曾開局」表示建立過遊戲紀錄。最快時間與最高分可能來自不同次通關。尚未通關的遊戲不代表學生仍在線上。</p><div class="scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>狀態</th><th>通關次數</th><th>最快時間</th><th>最高分</th><th>最近開局</th></tr></thead><tbody id="students"></tbody></table></div></section>
 <section><h2>全校前 20 名</h2><p>每位學生取最快通關紀錄，時間相同時依該次分數排序。</p><div class="scroll"><table><thead><tr><th>名次</th><th>班級</th><th>座號</th><th>姓名</th><th>時間</th><th>分數</th></tr></thead><tbody id="ranking"></tbody></table></div></section></div></main>
 <script>
 const API='https://tozytvuruateuyljumjb.supabase.co',KEY='sb_publishable_rau4EBvVOTvv8MPhbgDr5Q_qA3rcu_a';
-let session=null,students=[],ranking=[];
+let teacherPassword=null,students=[],ranking=[];
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const duration=ms=>ms==null?'—':Math.floor(ms/60000)+' 分 '+Math.floor(ms%60000/1000)+' 秒';
 const date=x=>x?new Date(x).toLocaleString('zh-TW'):'—';
 const cells=xs=>'<tr>'+xs.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>';
-async function request(path,body,authorized=false){
- const res=await fetch(API+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(authorized?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(body)});
+async function request(path,body){
+ const res=await fetch(API+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
  let data;try{data=await res.json()}catch{throw Error('連線失敗，請稍後再試')}
- if(!res.ok)throw Error(res.status===401?'登入已過期或帳號密碼不正確，請重新登入。':res.status===403?'此帳號沒有教師權限。':'讀取失敗，請確認教師後台 SQL 已執行及帳號已授權。');
+ if(!res.ok)throw Error(res.status===401||res.status===403?'教師密碼不正確，請重新輸入。':'讀取失敗，請確認「教師密碼登入」SQL 已執行。');
  return data;
 }
-function showLogin(){session=null;students=[];ranking=[];$('dashboard').hidden=true;$('login').hidden=false;$('logout').hidden=true;for(const id of ['students','classes','ranking','cards'])$(id).replaceChildren()}
+function showLogin(){teacherPassword=null;students=[];ranking=[];$('dashboard').hidden=true;$('login').hidden=false;$('logout').hidden=true;for(const id of ['students','classes','ranking','cards'])$(id).replaceChildren()}
 async function load(){
  $('refresh').disabled=true;$('export').disabled=true;$('message').textContent='';
  try{
- if(Date.now()>session.expires_at*1000-30000){showLogin();$('login-message').textContent='登入已過期，請重新登入。';return}
- const data=await request('/rest/v1/rpc/mayor_teacher_report',{},true);
+
+ const data=await request('/rest/v1/rpc/mayor_teacher_report',{teacher_password:teacherPassword});
  students=data.students;ranking=data.ranking||[];
  $('login').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;
  $('updated').textContent='更新時間 '+date(data.updatedAt);
  const selected=$('class').value;$('class').innerHTML='<option value="">全校</option>'+[...new Set(students.map(s=>s.classId))].sort().map(c=>'<option>'+c+'</option>').join('');$('class').value=selected;paint();
- }catch(e){if($('dashboard').hidden){showLogin();$('login-message').textContent=e.message}else $('message').textContent=e.message}
+ }catch(e){showLogin();$('login-message').textContent=e.message}
  finally{$('refresh').disabled=false;$('export').disabled=!students.length}
 }
 function filtered(){return students.filter(s=>!$('class').value||String(s.classId)===$('class').value)}
@@ -46,9 +46,10 @@ function paint(){
 }
 $('form').onsubmit=async e=>{
  e.preventDefault();$('signin').disabled=true;$('login-message').textContent='正在登入…';
- try{const data=await request('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});session={access_token:data.access_token,expires_at:Math.floor(Date.now()/1000)+data.expires_in};$('password').value='';await load()}catch(e){$('login-message').textContent=e.message}finally{$('signin').disabled=false}
+ try{teacherPassword=$('password').value;$('password').value='';await load()}catch(e){showLogin();$('login-message').textContent=e.message}finally{$('signin').disabled=false}
 };
-$('logout').onclick=async()=>{const old=session;showLogin();$('login-message').textContent='已登出';try{await fetch(API+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+old.access_token}})}catch{}};
+$('logout').onclick=()=>{showLogin();$('password').value='';$('login-message').textContent='已登出'};
+
 $('refresh').onclick=load;$('class').onchange=paint;
 $('export').onclick=()=>{
  const safe=x=>'"'+String(x??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';

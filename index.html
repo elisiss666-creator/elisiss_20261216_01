@@ -1924,7 +1924,7 @@ function newGame(name,student=null){
 }
 function render(){
   if(showingHome||!s.started){
-    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>市長上任的第一個清晨</b><p>河灣市送來 25 封居民來信：有人查不到公車到站時間，有人擔心停水公告是假的，也有人想知道舊手機該怎麼安全回收。你剛接下市長印信，得先聽懂每個人的難題，再用有限預算安排合適的公共服務。每一項建設，都是對居民的一個承諾。</p></div><p>先答知識題取得預算與建設機會，再從五種方案中挑選能解決陳情的建設。答錯會扣預算，連錯三題會自動扣總成績 5 分，下一題提供解題提示；建設不符則遭議員否決、滿意度 -5。解決 25 件心願可領證書；滿意度低於 20 將遭罷免。</p>${studentForm()}</div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
+    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>市長上任的第一個清晨</b><p>河灣市送來 25 封居民來信：有人查不到公車到站時間，有人擔心停水公告是假的，也有人想知道舊手機該怎麼安全回收。你剛接下市長印信，得先聽懂每個人的難題，再用有限預算安排合適的公共服務。每一項建設，都是對居民的一個承諾。</p></div><p>先答知識題取得預算與建設機會，再從五種方案中挑選能解決陳情的建設。答錯會扣預算，連錯三題會自動扣總成績 5 分，下一題提供解題提示；建設不符則遭議員否決、滿意度 -5。解決 25 件心願可領證書；滿意度低於 20 將遭罷免。</p>${studentForm()}<p><a href="teacher.html" style="color:#17696b;font-weight:700">教師後台</a></p></div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
     bindStudentForm();
     return;
   }

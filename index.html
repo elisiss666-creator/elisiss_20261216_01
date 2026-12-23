@@ -111,6 +111,25 @@ header span{background:#ffffff1e;border:1px solid #ffffff30;border-radius:12px;p
 .petition .steps{background:#def3eb;color:#124f47;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-size:18px}
 .appeal-copy{font-size:16px;padding:10px;line-height:1.5;background:#fff6dd}
 @media(max-width:520px){.resident-talk{gap:12px}.resident-talk p{padding:8px}.petition .steps{font-size:16px}}
+
+.wish-dialog.fieldguide{width:min(810px,100%);max-height:94dvh;overflow:auto;padding:0;border-color:#ffdb87}
+.guide-head{padding:18px 24px;background:linear-gradient(90deg,#084b50 0%,#084b50ed 47%,transparent 95%),url(art/river-opening.webp) right 0 top 4%/70% auto no-repeat}
+.guide-head small{color:#ffdf8a;font-weight:bold}.guide-head h2{color:white;margin:5px 0 0;font-size:clamp(20px,3vw,29px)}
+.guide-body{padding:18px}.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tasks article{background:#e5f5ef;border-radius:16px;padding:12px;color:#135559}
+.tasks article:nth-child(even){background:#fff0cb;color:#814810}
+.tasks b{font-size:18px}.tasks img,.tasks em{display:grid;place-items:center;margin:10px auto;width:80px;height:74px;object-fit:contain;border-radius:18px;font:900 24px system-ui}
+.tasks article:first-child img{object-fit:cover;object-position:center 18%}.tasks article:last-child em{background:#c2ef89;color:#076653;font-size:46px}
+.tasks p,.risk-note{font-size:17px;line-height:1.5;color:#1c4051}
+.fieldguide .win-note,.reward-line{background:#0d655b;color:#fff7cf;border-radius:14px;text-align:center;padding:10px;margin:12px 0;font-weight:800;font-size:19px}
+.risk-note strong{color:#a33b22}.guide-body button{margin-top:14px}
+.reward-line{display:flex;align-items:center;justify-content:center;gap:20px}.reward-line img{width:78px;height:70px;object-fit:contain}
+#pauseBox{width:min(420px,92vw);color:#164956;background:#fffdf3;padding:25px;border-radius:24px;border:4px solid #f1d58a}
+#pauseBox::backdrop{background:#10394aee;backdrop-filter:blur(9px)}
+#pauseBox label{display:block;font-size:19px;font-weight:bold;margin:20px 0}
+#pauseBox output{float:right}#pauseBox input{width:100%;height:30px;accent-color:#107e72;padding:0}
+#pauseBox button{width:100%}
+@media(max-width:720px){.tasks{grid-template-columns:1fr 1fr}.tasks img,.tasks em{height:48px;margin:5px auto}.tasks article{padding:9px}.guide-body{padding:10px}.guide-head{padding:14px;background-size:cover}.tasks p,.risk-note{font-size:16px}}
 </style></head><body><div id="app"></div><script>const residentAvatars=["art/inline-media/f2889fdc43d58f018328.webp", "art/inline-media/3f1a005e62ffb1eb0f6b.webp", "art/inline-media/e64e42b1bb3cb48c2535.webp", "art/inline-media/6504c3bd28282f048998.webp", "art/inline-media/d26b7f34f8aafa6407d1.webp", "art/inline-media/80b6321953174f0dbf47.webp"];
 const gameSounds={"success": "art/inline-media/f279cf05d5acbd83199b.mp3", "retry": "art/inline-media/931b1b3805499ff4f17d.mp3", "place": "art/inline-media/9ef96220f24c1a7cb138.mp3", "finish": "art/inline-media/625c9dcb01304371b4cf.mp3", "page": "art/inline-media/e162eb70faafa4de2582.mp3"};
 const buildingArt=["art/inline-media/a8949a20545cba2a3efa.png", "art/inline-media/373b6a6fc60180ed9856.png", "art/inline-media/a08a6bfada6969435ca0.png", "art/inline-media/6f7b796b98a405d0466e.png", "art/inline-media/fef8abbff5b54e1754ab.png", "art/inline-media/bcc4662cb3dd65e43f24.png", "art/inline-media/5ce3b05e573a8feb7eea.png", "art/inline-media/2fad642d3bb23df23e0e.png"];
@@ -1667,6 +1686,17 @@ const qs=[
 ];
 
 const clues=["想想沒有網路時，怎麼看到衣服實品", "以前可以到哪裡翻閱書籍", "留意「還有多久」，路況會改變", "想想人和電燈在不同房間", "注意雙方能不能同時看到彼此", "想想你確定連結是誰寄的嗎", "圖片的作者允許哪些用途", "哪些資料能讓人認出你", "留意「生成」兩個字", "畫面逼真，消息就可信嗎", "想想新舊方法能不能並存", "比較店面和網路能提供的選擇", "逐項想想是否省時或省力", "想想家人相處的時間怎麼變了", "下載和在大家面前播放有何不同", "注意展覽有哪些人看得到", "先想想送禮的人為何需要這些資料", "逐項檢查哪些行動會讓自己冒險", "想想住址能讓別人知道什麼", "想想規則能保障誰的權益", "有規則後，誰來落實", "螢幕另一端的人會有什麼感受", "想想系統裡保存了誰的資料", "先分辨每項工作處理的是什麼資料", "想想客服要理解你提出的什麼問題", "先想想比賽要評量誰的能力", "想想有人把假的當成真的會怎樣", "想想還沒看清消息前，該避免做什麼", "留意資料怎麼被處理和傳送", "每個行動最先影響了誰或什麼", "消息最初是從哪裡傳出的", "注意「限個人使用」的範圍", "把事件和最直接的結果連在一起", "對方真的需要知道這些資料嗎", "想想每個人能做什麼來保護大家", "想想已收到影片的人還需要知道什麼", "先想清楚何時才適合分享", "想想很多人同時相信錯誤消息的後果", "比較兩種等車方式能知道的資訊", "逐項想想資料可信度和創作權益", "若你是評審，怎樣對大家公平", "想想法律和日常行動怎麼配合", "個人使用和公開展示有何不同", "注意兩個行為的對象和造成的風險", "先找各情境中最想完成的事", "轉貼之前，消息經過哪些確認", "想想線上聊天能否取代所有互動", "想想家人還可能把影片傳給誰", "分清楚好處、可能的傷害和防範行動", "先分辨每個事件需要處理的問題"];
+function reorder(q,keys){
+  function rotate(group){
+    if(group.length<2)return group;
+    const offset=1+Math.floor(Math.random()*(group.length-1));
+    const positions=shuffle(group);
+    const moved=new Map(positions.map((key,i)=>[key,positions[(i+offset)%group.length]]));
+    return group.map(k=>moved.get(k));
+  }
+  if(!q.type.includes('配對'))return rotate(keys);
+  return [...rotate(keys.filter(k=>!/[A-F]/.test(k))),...rotate(keys.filter(k=>/[A-F]/.test(k)))];
+}
 function showQuestion(q) {
   if(!s.layout){s.layout=shuffle(q.opts.map(([key])=>key));save()}
   const options=s.layout.map(key=>q.opts.find(([id])=>id===key));
@@ -1718,12 +1748,44 @@ buildingArt.push(
   'art/building-accessible-digital.webp',
   'art/building-media-literacy.webp'
 );
-let soundEnabled=localStorage.cityMayorSound!=='off';
+const volumes={
+ music:Number(localStorage.mayorMusicVolume??(localStorage.cityStoryMusic==='off'?0:22)),
+ fx:Number(localStorage.mayorEffectsVolume??(localStorage.cityMayorSound==='off'?0:42))
+};
+const clips=new Set();
 function playSound(name){
- if(!soundEnabled)return;
- try{const clip=new Audio(gameSounds[name]);clip.volume=.42;clip.play().catch(()=>{});}catch(e){}
+ if(!volumes.fx)return;
+ const clip=new Audio(gameSounds[name]);clip.volume=volumes.fx/100;
+ clips.add(clip);clip.onended=()=>clips.delete(clip);clip.play().catch(()=>clips.delete(clip));
 }
-function toggleSound(){soundEnabled=!soundEnabled;localStorage.cityMayorSound=soundEnabled?'on':'off';const b=document.getElementById('sound-toggle');if(b)b.textContent=soundEnabled?'🔊 音效開':'🔇 音效關'}
+function gameMusic(){
+ if(!scoreMusic){scoreMusic=new Audio('art/river-morning.mp3');scoreMusic.loop=true}
+ scoreMusic.volume=volumes.music/100;
+ if(!volumes.music)scoreMusic.pause();
+ else if(scoreMusic.paused)scoreMusic.play().catch(()=>{});
+}
+function pauseGame(){
+ if(document.querySelector('.wish-overlay,#pauseBox'))return;
+ const start=Date.now(),box=document.createElement('dialog');
+ box.id='pauseBox';box.setAttribute('aria-labelledby','pauseTitle');
+ box.innerHTML='<h2 id="pauseTitle">遊戲已暫停</h2>通關計時已暫停。'+
+ [['music','背景音樂'],['fx','遊戲音效']].map(([k,title])=>`<label>${title}<output>${volumes[k]}%</output><input id="level-${k}" aria-label="${title}" type="range" min="0" max="100" value="${volumes[k]}"></label>`).join('')+
+ '<button>繼續遊戲</button>';
+ document.body.append(box);
+ box.oninput=e=>{
+  const slider=e.target,k=slider.id.slice(6);
+  volumes[k]=slider.valueAsNumber;slider.previousElementSibling.value=slider.value+'%';
+  if(k==='music'){
+   localStorage.mayorMusicVolume=slider.value;localStorage.cityStoryMusic=volumes.music?'on':'off';gameMusic()
+  }else{
+   localStorage.mayorEffectsVolume=slider.value;for(const clip of clips)clip.volume=volumes.fx/100;
+  }
+ };
+ box.onchange=e=>{if(e.target.id==='level-fx')playSound('page')};
+ box.querySelector('button').onclick=()=>box.close();
+ box.onclose=()=>{if(s.startedAt&&!s.finishedAt)s.startedAt+=Math.max(0,Date.now()-start);save();box.remove()};
+ box.showModal();
+}
 const app=document.getElementById('app');let s=JSON.parse(localStorage.cityMayor50||'null')||{started:false,done:0,score:0,budget:10,stats:{滿意:35,環境:50,公平:50,安全:50,交通:50},buildings:[],complaint:0,helps:3};
 function save(){localStorage.cityMayor50=JSON.stringify(s)}function showScreenshotHelp(){alert('請截取包含完整證書的畫面，並將截圖繳交給老師。')}function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}const letters = [
   {who:'小禾',title:'沒有手機的那一站',quote:'放學後，我陪阿公到站牌下等車。別人看一眼手機就知道公車還有多久，阿公只能一直望著路口。',need:'讓沒帶手機的人也看得到公車到站時間',facility:'公車站',reply:'阿公指著新站牌說：「還有六分鐘，我們可以坐下來等了。」'},
@@ -1735,7 +1797,8 @@ function save(){localStorage.cityMayor50=JSON.stringify(s)}function showScreensh
 const uses=['居民散步休息時，可以從公告欄讀到市政消息。','館員能陪居民核對消息來源與公告日期。','學生練習查資料，以及確認作品的使用授權。','消防隊員到社區教大家防災和避難。','居民可帶著穿戴裝置的紀錄來請教醫護人員。','行人有清楚的穿越位置，到站後也能安全過街。','站內公布分類方法與最新的收運時間。','站牌顯示到站資訊，沒有手機也能查。','社區公告欄讓沒有手機的居民看見最新消息。','工作人員陪居民比較消息來源與日期。','提供查核 AI 內容與資料的練習。','居民可學習辨認可疑連結與保護帳號。','協助確認圖片、音樂和影片的使用授權。','陪長者學習手機與線上公共服務。','協助居民理解穿戴裝置的健康紀錄。','收取舊電子設備並提醒清除個資。','讓行人安全等候與穿越路口。','提供跨路線轉乘與即時交通資訊。','教居民辨認安全 Wi-Fi 熱點與連線風險。','協助居民辨識個資要求是否合法，了解保護方式。','居民學習辨認假冒訊息、詐騙網址與可疑帳號。','協助居民安全建立、查詢及使用數位身分。','練習判讀 AI 生成內容、查核來源並負責任使用。','提供友善設備與操作協助，讓不同需求的居民都能使用數位服務。','練習辨識新聞與影音的來源、標題及影像脈絡。'];
 
 const requests=[["小禾", "公車站", "阿公沒有手機，每次等車都不知道還要等多久。能讓他在站牌旁就看到公車幾點來嗎？"], ["林姨", "圖書館", "群組傳來一張停水公告，日期卻被裁掉了。能請館員陪我找出原來的公告，看看是哪一天嗎？"], ["小安", "醫療中心", "奶奶把手環記下的心跳數字抄在本子上。她想帶著本子去問醫生，哪裡可以讓她安心看診呢？"], ["阿哲", "資源回收站", "新鄰居又錯過回收車了！能讓大家在交回收物的地方，查到收運時間和分類方法嗎？"], ["小芊", "創作授權中心", "我想把一張漂亮的照片印在校刊上，卻看不懂作者寫的使用條件。能找人教我怎麼取得同意嗎？"], ["小宇", "斑馬線道路", "放學時，校門口的車好多！能在路面畫出清楚的標線，讓我們知道從哪裡過馬路嗎？"], ["陳伯伯", "公園", "我和鄰居常在手機上聊天，卻好久沒見面了。附近能有個綠蔭多、可以散步聊天的地方嗎？"], ["方姨", "消防隊", "上次地震時，我慌得不知道該怎麼辦。能請平常負責救災的人來社區，教我們怎麼避難嗎？"], ["小晴", "數位學習中心", "老師要我們上網查資料，可是我家沒有電腦。放學後，哪裡可以借用電腦，還有人教我怎麼查呢？"], ["阿明", "智慧交通中心", "上班得換兩班公車，我常常搭錯方向。能讓我一次查到不同路線和轉車的地方嗎？"], ["小潔", "資安服務站", "班上同學都收到一個奇怪的連結。我怕點了會讓電腦中毒，能教我們怎麼判斷連結安不安全嗎？"], ["王奶奶", "長者數位服務站", "孫子送我一支手機，可是我跟不上他教的速度。有人能慢慢教我用手機查公車嗎？"], ["阿成", "電子回收站", "舊手機裡還有全家的照片。我想先清除個人資料，再把手機交給專人回收，該去哪裡呢？"], ["小佑", "行人安全廣場", "轉車時，我和妹妹只能站在車道邊等。能留一塊讓行人安心等車、遠離車流的空間嗎？"], ["小莉", "社區資訊站", "我又錯過社區的跳蚤市場了！能把附近的活動時間和地點都貼在同一個地方嗎？"], ["張叔叔", "公共查證中心", "小市長，昨天群組有人說颱風要來了，河邊得立刻撤離，卻沒人知道消息從哪裡來。我想辦一場活動，教鄰居查證防災消息。你能幫忙嗎？"], ["小涵", "媒體識讀中心", "大家都在轉傳明星來我們這裡拍戲的影片。我想學怎麼找出原始影片，看看畫面有沒有被剪接過。"], ["小恩", "AI 素養教室", "我請 AI 幫忙查資料，結果它連書名都寫錯了！哪裡能讓我練習檢查 AI 寫的內容呢？"], ["美姨", "公共 Wi-Fi 安全站", "遊客想連上免費網路查路線，卻看到好幾個名字很像的 Wi-Fi。能讓他們知道哪個連線才安全嗎？"], ["小凱", "防詐宣導中心", "鄰居收到假冒親友借錢的訊息，差點就匯款了。能用真實案例教大家認出騙人的手法嗎？"], ["李伯伯", "智慧健康站", "手環每天顯示好多數字，我想學會看懂步數和睡眠紀錄，自己追蹤每天的變化。"], ["小芸", "無障礙數位服務站", "爸爸看不清楚市府網站的小字。能讓他放大文字，或用語音聽網站上的內容嗎？"], ["大志", "個資諮詢中心", "我報名活動時，網站要我填身分證字號和住址。有人能幫我看看，哪些資料不用交出去嗎？"], ["小樂", "學校", "我希望班上每個人都學會尊重別人的作品，也知道上網留言要負責。能把這些放進平常的課程裡嗎？"], ["阿誠", "數位身分服務站", "我想在網路上申請證明，卻卡在確認身分這一步。能教我怎麼安全地證明是本人嗎？"]];
-letters.splice(0,letters.length,...requests.map(([who,facility,quote],i)=>({who,facility,quote,title:'第 '+(i+1)+' 個心願',need:quote,reply:who+'的心願已完成。'+facility+'已提供這項服務。'})));
+const gratitude=["阿公指著站牌說：「還有五分鐘！」他沒帶手機，也知道車子何時來了。謝謝小市長！", "館員陪我找到原來的公告，才發現那是去年的消息！謝謝你，我終於不用白忙著裝水了。", "奶奶帶著筆記去看診，醫生一筆一筆講給她聽。她知道回家要注意什麼，安心多了！", "新鄰居照著站裡的時間表出門，這次趕上回收車了！他還教我怎麼分紙盒呢。", "我學會看照片的使用條件，還寫信問了作者。他同意讓我們刊登了！謝謝你，校刊可以付印了！", "以前放學都不知道該從哪裡過馬路。現在有了清楚的標線，我和同學會在這裡停下來，看清車子再過去。", "昨天下午，我們終於放下手機，坐在樹下聊到天黑。謝謝你，老朋友又聚在一起了！", "消防隊員帶我們走了一遍避難路線。現在我知道該往哪裡走，還能帶家人一起練習了！", "我在這裡借到電腦，也學會找資料。今天我終於能把自己查到的故事分享給同學了！", "我查到該在哪一站換車，今天一次就搭對了。小市長，謝謝你讓我準時到公司！", "大家一起練習看網址，才發現那個連結把校名拼錯了！我們先問了老師，沒有急著點開。", "志工陪我慢慢練，今天我自己用手機查到公車時間了！下次換我教孫子看看。", "有人陪我清除手機裡的照片和帳號，還幫我把舊手機回收了。我放心多了，謝謝你！", "現在我和妹妹能站在廣場裡等車，不用再貼著車道站了。妹妹還說，這裡等車好安心！", "我在公告欄看到跳蚤市場的時間，這回還報名當小攤主呢！謝謝你，我沒再錯過了！", "我們辦成了！鄰居學會查發布單位和日期，還發現那張撤離通知是去年的。謝謝你，現在大家會先查清楚再轉傳了！", "我找到原始影片了！原來那是別的城市拍的。我把兩段影片放在一起，同學一看就懂了。", "老師教我拿 AI 寫的書名去查圖書目錄。我找到了真正的書，這次報告的資料有根據了！", "遊客照著現場的說明核對了網路名稱，連上正確的 Wi-Fi，還查到回程的路了！", "鄰居又收到借錢訊息，這次他記得先打電話問本人。果然是冒名的，還好沒匯款！", "我學會把一星期的步數放在一起看，發現下雨天走得特別少。現在我會約朋友到室內走走！", "爸爸把字放大，還用語音聽完市府公告。他笑著說：「這次我自己就能看懂了！」", "我學會先問清楚資料要拿來做什麼。原來報名不用填住址，這次我只填了必要的資料！", "我們班一起練習標明圖片來源，還把傷人的留言改成有禮貌的建議。大家都想把這堂課分享給別班！", "我學會用自己的裝置確認身分，順利申請到證明了。謝謝你，這次不用再跑一趟市政府！"];
+letters.splice(0,letters.length,...requests.map(([who,facility,quote],i)=>({who,facility,quote,title:'第 '+(i+1)+' 個心願',need:quote,reply:gratitude[i]})));
 s.plots=s.plots||s.buildings.slice(0,25).map(icon=>facilities.findIndex(f=>f[0]===icon));
 s.served=s.served||[];s.missed=s.missed||[];s.plotWishes=s.plotWishes||{};
 function cityMap(){
@@ -1756,7 +1819,7 @@ function placeBuilding(index){
  s.stats.滿意=Math.min(100,s.stats.滿意+3);
  s.served.push(active.i);s.plotWishes[index]=active.i;
  if(s.served.length===25)s.finishedAt=Date.now();
- s.news=letters[active.i].reply+'居民感謝市府回應。';playSound('finish');
+ s.news=letters[active.i].who+'說：「'+letters[active.i].reply+'」';playSound('finish');
  s.pending=null;s.offers=null;s.pendingThanks=active.i;s.phase='thanks';const nextId=activeWishIndex();s.pendingWishNotice=nextId>=0?nextId:null;save();render();
 }
 const activeWishIndex=()=> (Array.isArray(s.wishOrder)?s.wishOrder:letters.map((_,i)=>i)).find(i=>!s.served.includes(i))??-1;
@@ -1779,13 +1842,26 @@ function letterCard(){
 function showTutorial(){
  if(!s.tutorialPending)return;
  const overlay=document.createElement('div');overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','tutorial-title');
- overlay.innerHTML=`<div class="wish-dialog tutorial-dialog"><small>市長任務 · 操作說明</small><h2 id="tutorial-title">先理解問題，再安排建設</h2><ol><li>先回答右側知識題；答對可獲得 3 點預算，並取得一次建設機會。</li><li>從五種方案中選擇能解決目前居民陳情的建設，再點地圖上的空地放置。</li><li>選到不符的建設會被議員否決，滿意度扣 5；之後需再答對一題才能取得新選項。</li><li>解決心願後，按「接下陳情」迎接下一位居民。完成 25 件心願就能領證書！滿意度低於 20 時，居民會罷免市長。</li></ol><button id="tutorial-read">開始處理陳情</button></div>`;
- app.append(overlay);const button=overlay.querySelector('#tutorial-read');button.focus();button.onclick=()=>{s.tutorialPending=false;save();overlay.remove();showWishNotice()};
+ overlay.innerHTML=`<div class="wish-dialog fieldguide">
+ <div class="guide-head"><small>河灣市　／　小市長上任指南</small><h2 id="tutorial-title">怎麼幫居民實現心願？</h2></div>
+ <div class="guide-body"><div class="tasks">
+ <article><b>1　聽居民說</b><img src="${residentAvatars[1]}" alt=""><p>讀一讀居民的話，找出他遇到的困難。</p></article>
+ <article><b>2　答題賺預算</b><em>💰 +3</em><p>答對知識題，得到 <strong>3 點預算</strong>和一次建設機會。</p></article>
+ <article><b>3　選一項建設</b><img src="${buildingArt[1]}" alt=""><p>比較五個方案，選出最能解決問題的那一項。</p></article>
+ <article><b>4　點空地蓋好</b><em>＋</em><p>點地圖上的「＋」。收到感謝後，按「接下陳情」。</p></article></div>
+ <p class="win-note">🏆 完成 <strong>25 件</strong>心願，領取小市長證書！</p>
+ <p class="risk-note">建設不合用，議員會否決，滿意度扣 5。再答對一題，就能重新提案。<br><strong>滿意度低於 20，居民會罷免市長。</strong></p>
+ <button id="tutorial-read">聽聽第一位居民的心願 →</button></div></div>`;
+ app.append(overlay);const button=overlay.querySelector('#tutorial-read');button.focus();button.onclick=()=>{gameMusic();s.tutorialPending=false;save();overlay.remove();showWishNotice()};
 }
 function showThanksNotice(){
  const id=s.pendingThanks;if(!Number.isInteger(id)||id<0||id>=letters.length)return;
  const l=letters[id],overlay=document.createElement('div');overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','thanks-title');
- overlay.innerHTML=`<div class="wish-dialog thanks-dialog"><small>居民心願已回應</small><div class="wish-dialog-main"><img src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><div><h2 id="thanks-title">${l.who}向市長道謝</h2><p>「謝謝您聽見我們的需要，這項建設真的幫上忙了！」</p></div></div><p class="thanks-reward">居民滿意度 +3　目前 ${s.stats.滿意}</p><button id="next-wish">接下陳情</button></div>`;
+ overlay.innerHTML=`<div class="wish-dialog petition thanks-dialog"><small>★ 已解決 ${s.served.length} / 25 件陳情</small>
+ <h2 id="thanks-title">${l.facility}落成了！</h2>
+ <div class="resident-talk"><div><img src="${residentAvatars[avatarByWish[id]]}" alt=""><b>${l.who}</b></div><p>「${l.reply.includes("謝謝")?"":"謝謝小市長！"}${l.reply}」</p></div>
+ <div class="reward-line"><img src="${buildingArt[facilities.findIndex(f=>f[1]===l.facility)]}" alt=""><b>♥ 感謝獎勵・滿意度 ＋3<br>目前滿意度 ${s.stats.滿意} / 100</b></div>
+ <button id="next-wish">${s.served.length===25?'領取通關證書':'接下陳情'} →</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#next-wish');button.focus();button.onclick=()=>{s.pendingThanks=null;save();overlay.remove();next()};
 }
 function showWishNotice(){
@@ -1798,7 +1874,7 @@ function showWishNotice(){
  <div class="resident-talk"><div><img src="${residentAvatars[avatarByWish[id]]}" alt=""><b>${l.who}</b></div><p>「${l.quote}」</p></div>
  <div class="steps"><b>小市長的任務</b><p>${ready?'':'先答對知識題，取得預算和建設機會。'}請從五個方案中選出能解決${l.who}問題的建設，再點地圖上的「＋」蓋好它。</p></div>
  <button id="wish-read">${ready?'選擇建設':'先答題，爭取預算'} →</button></div>`;
- app.append(overlay);const button=overlay.querySelector('#wish-read');button.focus();button.onclick=()=>{s.pendingWishNotice=null;save();overlay.remove()};
+ app.append(overlay);const button=overlay.querySelector('#wish-read');button.focus();button.onclick=()=>{gameMusic();s.pendingWishNotice=null;save();overlay.remove()};
 }
 
 function escapeHTML(value){
@@ -1966,21 +2042,23 @@ function openingScene(){
  const i=s.chapter,[heading,words,caption,alt]=opening[i];
  app.innerHTML=`<div class="prologue"><article class="book"><div class="landscape" style="background-position:center ${i*50}%"><span role="img" aria-label="${alt}"></span><button id="music"></button></div><div class="book-copy" aria-live="polite"><h2>${heading}</h2><p>${words}</p><nav><b>序章　${i+1} / 3</b>${i?'<button id="prev">上一頁</button>':''}<button id="advance">${caption} →</button></nav></div></article></div>`;
  const music=app.querySelector('#music');
- if(!scoreMusic){scoreMusic=new Audio('art/river-morning.mp3');scoreMusic.volume=.32;scoreMusic.loop=true}
+ if(!scoreMusic){scoreMusic=new Audio('art/river-morning.mp3');scoreMusic.volume=volumes.music/100;scoreMusic.loop=true}
  const track=scoreMusic;
  function update(){music.textContent=track.paused?'♫ 播放音樂':'♫ 暫停音樂'}
  function play(){track.play().then(update).catch(update)}
  update();
  if(localStorage.cityStoryMusic!=='off'&&track.paused)play();
- music.onclick=()=>{if(track.paused){localStorage.cityStoryMusic='on';play()}else{track.pause();localStorage.cityStoryMusic='off';update()}};
+ music.onclick=()=>{if(track.paused){volumes.music=volumes.music||22;track.volume=volumes.music/100;localStorage.cityStoryMusic='on';play()}else{track.pause();volumes.music=0;localStorage.cityStoryMusic='off';update()}localStorage.mayorMusicVolume=volumes.music};
  if(i)app.querySelector('#prev').onclick=()=>{s.chapter--;save();openingScene()};
  app.querySelector('#advance').onclick=()=>{
    if(i<2){s.chapter++;save();openingScene();return}
-   track.pause();scoreMusic=null;delete s.chapter;s.startedAt=Date.now();save();render()
+   delete s.chapter;s.startedAt=Date.now();save();render()
  };
  window.scrollTo(0,0);
 }
 function render(){
+  if(showingHome||!s.started||s.gameOver||s.stats.滿意<20||s.served?.length===25)scoreMusic?.pause();
+  else if(!Number.isInteger(s.chapter))gameMusic();
   if(showingHome||!s.started){
     app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>河灣市的 25 封信</b><p>今天是你上任的第一天。小晴一早就跑來市政府，手裡緊緊握著一封信。她遇到了什麼事？</p></div>${studentForm()}<p><a href="teacher.html" style="color:#17696b;font-weight:700">教師後台</a></p></div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
     bindStudentForm();
@@ -1997,7 +2075,7 @@ if(s.served.length>=25&&!Number.isInteger(s.pendingThanks)){
     showSchoolRanks();return;
   }
   if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
-  const q=qs[s.order[s.idx]];app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="sound-toggle" class="sound-toggle" onclick="toggleSound()">${soundEnabled?'🔊 音效開':'🔇 音效關'}</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
+  const q=qs[s.order[s.idx]];app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="pause-game" class="sound-toggle" onclick="pauseGame()">Ⅱ 暫停・音量</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
   if(s.phase==='corrected'){
     app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>你已經找到正確答案了。</p><button id="continue">繼續答題</button></div>';
     app.querySelector('#continue').onclick=next;return;
@@ -2049,7 +2127,7 @@ function answer(correct,picks){
       s.rawScore=(s.rawScore??s.score)-3;
       s.score=Math.max(0,s.rawScore);
     }
-    save();playSound('retry');render();
+    s.layout=reorder(q,s.layout);save();playSound('retry');render();
     app.querySelector('.study.hint').scrollIntoView({block:'nearest'});
     return;
   }

@@ -99,6 +99,18 @@ header span{background:#ffffff1e;border:1px solid #ffffff30;border-radius:12px;p
 .book #advance{margin-left:auto}
 .book #prev{background:#fff3cf;color:#70430c;box-shadow:0 3px #e4c074}
 @media(max-height:760px) and (min-width:800px){.book{width:min(97%,105vh)}.book-copy p{font-size:18px;margin:6px 0 10px}.book-copy{padding:12px 3%}.book-copy h2{font-size:23px}}
+
+.wish-dialog.petition{width:min(680px,100%);max-height:94dvh;overflow:auto}
+.petition h2{margin:9px 0 16px;font-size:clamp(21px,3vw,29px)}
+.resident-talk{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.resident-talk div{text-align:center;color:#14586a}
+.resident-talk img{display:block;width:clamp(74px,15vw,134px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ecbe67;margin-bottom:5px}
+.resident-talk p,.appeal-copy{background:white;border:2px solid #ecd9ae;border-radius:18px;padding:14px;color:#173950;font-size:clamp(17px,2vw,21px)}
+.resident-talk p{position:relative;flex:1}
+.resident-talk p:before{content:'';position:absolute;top:40%;left:-9px;width:14px;height:14px;background:white;border:solid #ecd9ae;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.petition .steps{background:#def3eb;color:#124f47;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-size:18px}
+.appeal-copy{font-size:16px;padding:10px;line-height:1.5;background:#fff6dd}
+@media(max-width:520px){.resident-talk{gap:12px}.resident-talk p{padding:8px}.petition .steps{font-size:16px}}
 </style></head><body><div id="app"></div><script>const residentAvatars=["art/inline-media/f2889fdc43d58f018328.webp", "art/inline-media/3f1a005e62ffb1eb0f6b.webp", "art/inline-media/e64e42b1bb3cb48c2535.webp", "art/inline-media/6504c3bd28282f048998.webp", "art/inline-media/d26b7f34f8aafa6407d1.webp", "art/inline-media/80b6321953174f0dbf47.webp"];
 const gameSounds={"success": "art/inline-media/f279cf05d5acbd83199b.mp3", "retry": "art/inline-media/931b1b3805499ff4f17d.mp3", "place": "art/inline-media/9ef96220f24c1a7cb138.mp3", "finish": "art/inline-media/625c9dcb01304371b4cf.mp3", "page": "art/inline-media/e162eb70faafa4de2582.mp3"};
 const buildingArt=["art/inline-media/a8949a20545cba2a3efa.png", "art/inline-media/373b6a6fc60180ed9856.png", "art/inline-media/a08a6bfada6969435ca0.png", "art/inline-media/6f7b796b98a405d0466e.png", "art/inline-media/fef8abbff5b54e1754ab.png", "art/inline-media/bcc4662cb3dd65e43f24.png", "art/inline-media/5ce3b05e573a8feb7eea.png", "art/inline-media/2fad642d3bb23df23e0e.png"];
@@ -1720,9 +1732,9 @@ function save(){localStorage.cityMayor50=JSON.stringify(s)}function showScreensh
   {who:'清潔隊的阿哲',title:'回收車開走以後',quote:'搬來的新鄰居照著舊網頁的時間提回收物下樓，只看到車尾燈。我想讓大家在巷口就能查到最新的回收資訊。',need:'在回收地點公布最新收運時間',facility:'資源回收站',reply:'新鄰居抄下回收站更新的時間表。這次車子轉進巷口時，他已經提著紙箱在等了。'},
   {who:'校刊編輯小芊',title:'這張照片可以刊登嗎',quote:'我們要為市民大會出一期校刊。有同學說網路上的照片都能用，我想帶全班實際查一次授權。',need:'開設一堂查授權、找來源的資訊課',facility:'學校',reply:'小芊在校刊照片旁寫下作者與授權方式。發刊當天，她也教低年級同學去哪裡查。'}
 ];
-const uses=['居民散步休息時，可以從公告欄讀到市政消息。','館員能陪居民核對消息來源與公告日期。','學生練習查資料，以及確認作品的使用授權。','消防隊員可以在社區辦理防災資訊宣導。','居民可帶著穿戴裝置的紀錄來請教醫護人員。','行人有清楚的穿越位置，到站後也能安全過街。','站內公布分類方法與最新的收運時間。','站牌顯示到站資訊，沒有手機也能查。','社區公告欄讓沒有手機的居民看見最新消息。','工作人員陪居民比較消息來源與日期。','提供查核 AI 內容與資料的練習。','居民可學習辨認可疑連結與保護帳號。','協助確認圖片、音樂和影片的使用授權。','陪長者學習手機與線上公共服務。','協助居民理解穿戴裝置的健康紀錄。','收取舊電子設備並提醒清除個資。','讓行人安全等候與穿越路口。','提供跨路線轉乘與即時交通資訊。','教居民辨認安全 Wi-Fi 熱點與連線風險。','協助居民辨識個資要求是否合法，了解保護方式。','居民學習辨認假冒訊息、詐騙網址與可疑帳號。','協助居民安全建立、查詢及使用數位身分。','練習判讀 AI 生成內容、查核來源並負責任使用。','提供友善設備與操作協助，讓不同需求的居民都能使用數位服務。','練習辨識新聞與影音的來源、標題及影像脈絡。'];
+const uses=['居民散步休息時，可以從公告欄讀到市政消息。','館員能陪居民核對消息來源與公告日期。','學生練習查資料，以及確認作品的使用授權。','消防隊員到社區教大家防災和避難。','居民可帶著穿戴裝置的紀錄來請教醫護人員。','行人有清楚的穿越位置，到站後也能安全過街。','站內公布分類方法與最新的收運時間。','站牌顯示到站資訊，沒有手機也能查。','社區公告欄讓沒有手機的居民看見最新消息。','工作人員陪居民比較消息來源與日期。','提供查核 AI 內容與資料的練習。','居民可學習辨認可疑連結與保護帳號。','協助確認圖片、音樂和影片的使用授權。','陪長者學習手機與線上公共服務。','協助居民理解穿戴裝置的健康紀錄。','收取舊電子設備並提醒清除個資。','讓行人安全等候與穿越路口。','提供跨路線轉乘與即時交通資訊。','教居民辨認安全 Wi-Fi 熱點與連線風險。','協助居民辨識個資要求是否合法，了解保護方式。','居民學習辨認假冒訊息、詐騙網址與可疑帳號。','協助居民安全建立、查詢及使用數位身分。','練習判讀 AI 生成內容、查核來源並負責任使用。','提供友善設備與操作協助，讓不同需求的居民都能使用數位服務。','練習辨識新聞與影音的來源、標題及影像脈絡。'];
 
-const requests=[["小禾","公車站","阿公沒有手機，希望在站牌就能知道車子何時來。"],["林姨","圖書館","群組公告日期不清楚，希望有人陪她查原始來源。"],["小安","醫療中心","奶奶想帶健康紀錄來請教醫護人員。"],["阿哲","資源回收站","新鄰居需要最新的收運時間與分類指引。"],["小芊","創作授權中心","校刊編輯想練習查照片授權。"],["小宇","斑馬線道路","放學路上車多，希望有安全穿越位置。"],["陳伯伯","公園","想約鄰居出門聊天，減少整天看手機。"],["方姨","消防隊","想學會辨認正確的防災消息。"],["小晴","數位學習中心","家中沒有電腦，希望有地方查資料。"],["阿明","智慧交通中心","想查公車路線與轉乘資訊。"],["小潔","資安服務站","班上收到可疑連結，希望學會辨別。"],["王奶奶","長者數位服務站","想學會使用手機查公車資訊。"],["阿成","電子回收站","想安全回收舊手機並清除個資。"],["小佑","行人安全廣場","轉車時希望有安全等候空間。"],["小莉","社區資訊站","希望社區活動有清楚公告。"],["張叔叔","公共查證中心","想辦防災資訊查證活動。"],["小涵","媒體識讀中心","想查證明星影片的來源。"],["小恩","AI 素養教室","想練習查核 AI 生成內容。"],["美姨","公共 Wi-Fi 安全站","遊客想安全使用公共網路查路線。"],["小凱","防詐宣導中心","社區想辨認常見網路詐騙。"],["李伯伯","智慧健康站","健康裝置提醒讓他想確認資料意義。"],["小芸","無障礙數位服務站","希望公共服務網站更容易操作。"],["大志","個資諮詢中心","不確定哪些資料不該填在陌生網站。"],["小樂","學校","希望學校教大家負責任使用資訊科技。"],["阿誠","數位身分服務站","線上申辦時想知道如何安全驗證身分。"]];
+const requests=[["小禾", "公車站", "阿公沒有手機，每次等車都不知道還要等多久。能讓他在站牌旁就看到公車幾點來嗎？"], ["林姨", "圖書館", "群組傳來一張停水公告，日期卻被裁掉了。能請館員陪我找出原來的公告，看看是哪一天嗎？"], ["小安", "醫療中心", "奶奶把手環記下的心跳數字抄在本子上。她想帶著本子去問醫生，哪裡可以讓她安心看診呢？"], ["阿哲", "資源回收站", "新鄰居又錯過回收車了！能讓大家在交回收物的地方，查到收運時間和分類方法嗎？"], ["小芊", "創作授權中心", "我想把一張漂亮的照片印在校刊上，卻看不懂作者寫的使用條件。能找人教我怎麼取得同意嗎？"], ["小宇", "斑馬線道路", "放學時，校門口的車好多！能在路面畫出清楚的標線，讓我們知道從哪裡過馬路嗎？"], ["陳伯伯", "公園", "我和鄰居常在手機上聊天，卻好久沒見面了。附近能有個綠蔭多、可以散步聊天的地方嗎？"], ["方姨", "消防隊", "上次地震時，我慌得不知道該怎麼辦。能請平常負責救災的人來社區，教我們怎麼避難嗎？"], ["小晴", "數位學習中心", "老師要我們上網查資料，可是我家沒有電腦。放學後，哪裡可以借用電腦，還有人教我怎麼查呢？"], ["阿明", "智慧交通中心", "上班得換兩班公車，我常常搭錯方向。能讓我一次查到不同路線和轉車的地方嗎？"], ["小潔", "資安服務站", "班上同學都收到一個奇怪的連結。我怕點了會讓電腦中毒，能教我們怎麼判斷連結安不安全嗎？"], ["王奶奶", "長者數位服務站", "孫子送我一支手機，可是我跟不上他教的速度。有人能慢慢教我用手機查公車嗎？"], ["阿成", "電子回收站", "舊手機裡還有全家的照片。我想先清除個人資料，再把手機交給專人回收，該去哪裡呢？"], ["小佑", "行人安全廣場", "轉車時，我和妹妹只能站在車道邊等。能留一塊讓行人安心等車、遠離車流的空間嗎？"], ["小莉", "社區資訊站", "我又錯過社區的跳蚤市場了！能把附近的活動時間和地點都貼在同一個地方嗎？"], ["張叔叔", "公共查證中心", "小市長，昨天群組有人說颱風要來了，河邊得立刻撤離，卻沒人知道消息從哪裡來。我想辦一場活動，教鄰居查證防災消息。你能幫忙嗎？"], ["小涵", "媒體識讀中心", "大家都在轉傳明星來我們這裡拍戲的影片。我想學怎麼找出原始影片，看看畫面有沒有被剪接過。"], ["小恩", "AI 素養教室", "我請 AI 幫忙查資料，結果它連書名都寫錯了！哪裡能讓我練習檢查 AI 寫的內容呢？"], ["美姨", "公共 Wi-Fi 安全站", "遊客想連上免費網路查路線，卻看到好幾個名字很像的 Wi-Fi。能讓他們知道哪個連線才安全嗎？"], ["小凱", "防詐宣導中心", "鄰居收到假冒親友借錢的訊息，差點就匯款了。能用真實案例教大家認出騙人的手法嗎？"], ["李伯伯", "智慧健康站", "手環每天顯示好多數字，我想學會看懂步數和睡眠紀錄，自己追蹤每天的變化。"], ["小芸", "無障礙數位服務站", "爸爸看不清楚市府網站的小字。能讓他放大文字，或用語音聽網站上的內容嗎？"], ["大志", "個資諮詢中心", "我報名活動時，網站要我填身分證字號和住址。有人能幫我看看，哪些資料不用交出去嗎？"], ["小樂", "學校", "我希望班上每個人都學會尊重別人的作品，也知道上網留言要負責。能把這些放進平常的課程裡嗎？"], ["阿誠", "數位身分服務站", "我想在網路上申請證明，卻卡在確認身分這一步。能教我怎麼安全地證明是本人嗎？"]];
 letters.splice(0,letters.length,...requests.map(([who,facility,quote],i)=>({who,facility,quote,title:'第 '+(i+1)+' 個心願',need:quote,reply:who+'的心願已完成。'+facility+'已提供這項服務。'})));
 s.plots=s.plots||s.buildings.slice(0,25).map(icon=>facilities.findIndex(f=>f[0]===icon));
 s.served=s.served||[];s.missed=s.missed||[];s.plotWishes=s.plotWishes||{};
@@ -1757,11 +1769,12 @@ if(!Array.isArray(s.plots)||s.plots.length!==25)s.plots=Array(25).fill(null);
 if(!s.plotWishes)s.plotWishes={};
 if(!Array.isArray(s.order)||s.order.length===0)s.order=shuffle([...qs.keys()]);
 if(s.rulesVersion!==3){s.rulesVersion=3;s.wishOrder=shuffle(letters.map((_,i)=>i));s.tutorialPending=!!s.started;s.offers=null;s.pending=null;s.phase='quiz';s.pendingThanks=null;s.missed=[];s.pendingExpiredNotice=null;const nextId=activeWishIndex();s.pendingWishNotice=s.started&&nextId>=0?nextId:null;s.gameOver=s.stats.滿意<20;save()}
-const avatarByWish=[2,1,0,4,1,2,0,3,1,0,1,0,4,2,1,3,1,2,0,4,5,1,3,2,1];
+residentAvatars.push(...[0,1,2,3].map(n=>'art/neighbor-'+n+'.webp'));
+const avatarByWish=[2,7,0,5,1,2,8,7,1,5,1,9,5,0,1,6,1,2,7,0,8,1,5,2,5];
 function letterCard(){
  const active=pendingWish()[0];if(!active)return '';
  const {letter:l,i:id}=active,sequence=s.served.length+1;
- return `<article class="wish-strip"><img class="resident-avatar" src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><span class="wish-number">第 ${sequence} 件陳情</span><div class="wish-text"><strong>${l.who}希望：${l.need}</strong><span>持續等待市府提出能解決問題的建設</span></div><span class="wish-status">待回應</span></article>`;
+ return `<article class="wish-strip"><img class="resident-avatar" src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><span class="wish-number">第 ${sequence} 件陳情</span><div class="wish-text"><strong>${l.who}說：「${l.need}」</strong><span>請選擇一項能幫助${l.who}的建設。</span></div><span class="wish-status">待回應</span></article>`;
 }
 function showTutorial(){
  if(!s.tutorialPending)return;
@@ -1779,7 +1792,12 @@ function showWishNotice(){
  const id=s.pendingWishNotice;if(!Number.isInteger(id)||id<0||id>=letters.length)return;
  const l=letters[id],overlay=document.createElement('div');
  overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','wish-dialog-title');
- overlay.innerHTML=`<div class="wish-dialog"><small>新的居民陳情 · 第 ${s.served.length+1} 件</small><div class="wish-dialog-main"><img src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><div><h2 id="wish-dialog-title">${l.who}來到市長辦公室</h2><p>「${l.quote}」</p></div></div><p class="wish-dialog-deadline">這件陳情會持續等待，直到市府提出能解決問題的建設。</p><button id="wish-read">我知道了，開始處理</button></div>`;
+ const ready=s.phase==='build';
+ overlay.innerHTML=`<div class="wish-dialog petition"><small>河灣市・居民陳情　${s.served.length+1} / 25</small>
+ <h2 id="wish-dialog-title">哪一項建設能幫上${l.who}的忙？</h2>
+ <div class="resident-talk"><div><img src="${residentAvatars[avatarByWish[id]]}" alt=""><b>${l.who}</b></div><p>「${l.quote}」</p></div>
+ <div class="steps"><b>小市長的任務</b><p>${ready?'':'先答對知識題，取得預算和建設機會。'}請從五個方案中選出能解決${l.who}問題的建設，再點地圖上的「＋」蓋好它。</p></div>
+ <button id="wish-read">${ready?'選擇建設':'先答題，爭取預算'} →</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#wish-read');button.focus();button.onclick=()=>{s.pendingWishNotice=null;save();overlay.remove()};
 }
 
@@ -2063,7 +2081,7 @@ function action(){
  const target=facilities.findIndex(f=>f[1]===active.letter.facility);if(target<0)throw new Error('陳情沒有對應的建設：'+active.letter.facility);
  if(!Array.isArray(s.offers)||s.offers.length!==5||!s.offers.includes(target))s.offers=shuffle([target,...shuffle(facilities.map((_,i)=>i).filter(i=>i!==target)).slice(0,4)]);
  const picks=s.offers.map(i=>facilities[i]);save();const panel=app.querySelector('.quiz');
- panel.innerHTML=`<small>市政會議 · 可用預算 ${s.budget}</small><h2>哪一項建設能回應這位居民？</h2>${picks.map((f,i)=>{const buildingIndex=facilities.indexOf(f);return `<button class="option build" data-index="${i}" ${f[2]>s.budget?'disabled':''}><img class="build-thumb" src="${buildingArt[buildingIndex]}" alt=""><span class="build-copy"><b>${f[1]} · 費用 ${f[2]}</b><br>${uses[buildingIndex]}<br><small>${f[3]}</small></span></button>`}).join('')}<button class="option" id="reserve">暫緩建設，先答下一題</button>`;
+ panel.innerHTML=`<small>市政會議 · 可用預算 ${s.budget}</small><h2>選一項建設，幫助${active.letter.who}</h2><p class="appeal-copy">${active.letter.who}說：「${active.letter.quote}」</p>${picks.map((f,i)=>{const buildingIndex=facilities.indexOf(f);return `<button class="option build" data-index="${i}" ${f[2]>s.budget?'disabled':''}><img class="build-thumb" src="${buildingArt[buildingIndex]}" alt=""><span class="build-copy"><b>${f[1]} · 費用 ${f[2]}</b><br>${uses[buildingIndex]}<br><small>${f[3]}</small></span></button>`}).join('')}<button class="option" id="reserve">暫緩建設，先答下一題</button>`;
  panel.querySelectorAll('.build').forEach(button=>button.onclick=()=>{
   const selected=facilities.indexOf(picks[Number(button.dataset.index)]);if(selected!==target){councilBlockBuilding(facilities[selected],active);return}
   if(s.plots.filter(v=>v!=null).length>=25&&!s.plots.some((v,i)=>v!=null&&s.plotWishes[i]==null)){alert('25 塊空地已用完。');return}

@@ -1641,7 +1641,10 @@ const qs=[
  }
 ];
 
+const clues=["想想沒有網路時，怎麼看到衣服實品", "以前可以到哪裡翻閱書籍", "留意「還有多久」，路況會改變", "想想人和電燈在不同房間", "注意雙方能不能同時看到彼此", "想想你確定連結是誰寄的嗎", "圖片的作者允許哪些用途", "哪些資料能讓人認出你", "留意「生成」兩個字", "畫面逼真，消息就可信嗎", "想想新舊方法能不能並存", "比較店面和網路能提供的選擇", "逐項想想是否省時或省力", "想想家人相處的時間怎麼變了", "下載和在大家面前播放有何不同", "注意展覽有哪些人看得到", "先想想送禮的人為何需要這些資料", "逐項檢查哪些行動會讓自己冒險", "想想住址能讓別人知道什麼", "想想規則能保障誰的權益", "有規則後，誰來落實", "螢幕另一端的人會有什麼感受", "想想系統裡保存了誰的資料", "先分辨每項工作處理的是什麼資料", "想想客服要理解你提出的什麼問題", "先想想比賽要評量誰的能力", "想想有人把假的當成真的會怎樣", "想想還沒看清消息前，該避免做什麼", "留意資料怎麼被處理和傳送", "每個行動最先影響了誰或什麼", "消息最初是從哪裡傳出的", "注意「限個人使用」的範圍", "把事件和最直接的結果連在一起", "對方真的需要知道這些資料嗎", "想想每個人能做什麼來保護大家", "想想已收到影片的人還需要知道什麼", "先想清楚何時才適合分享", "想想很多人同時相信錯誤消息的後果", "比較兩種等車方式能知道的資訊", "逐項想想資料可信度和創作權益", "若你是評審，怎樣對大家公平", "想想法律和日常行動怎麼配合", "個人使用和公開展示有何不同", "注意兩個行為的對象和造成的風險", "先找各情境中最想完成的事", "轉貼之前，消息經過哪些確認", "想想線上聊天能否取代所有互動", "想想家人還可能把影片傳給誰", "分清楚好處、可能的傷害和防範行動", "先分辨每個事件需要處理的問題"];
 function showQuestion(q) {
+  if(!s.layout){s.layout=shuffle(q.opts.map(([key])=>key));save()}
+  const options=s.layout.map(key=>q.opts.find(([id])=>id===key));
   const box=document.querySelector('.options');
   const chosen=[];
   function button(label,click){
@@ -1650,8 +1653,8 @@ function showQuestion(q) {
   }
   if(q.type.includes('配對')){
     const picks=[];
-    const right=shuffle(q.opts.filter(([id])=>/[A-F]/.test(id)));
-    for(const [id,label] of shuffle(q.opts.filter(([id])=>!/[A-F]/.test(id)))){
+    const right=options.filter(([id])=>/[A-F]/.test(id));
+    for(const [id,label] of options.filter(([id])=>!/[A-F]/.test(id))){
       const row=document.createElement('label'), select=document.createElement('select');
       row.textContent=label+'　';select.style='font:inherit;max-width:100%;padding:8px';
       select.add(new Option('選擇配對',''));
@@ -1661,7 +1664,7 @@ function showQuestion(q) {
     button('送出配對',()=>{if(picks.some(([,el])=>!el.value))return alert('請完成每一組配對');answer(picks.every(([id,el])=>q.ans[q.ans.indexOf(id)+1]===el.value),picks.flatMap(([id,el])=>[id,el.value]))});return;
   }
   const ordered=q.type.includes('排序'), multiple=q.ans.length>1;
-  for(const [id,label] of shuffle(q.opts)){
+  for(const [id,label] of options){
     const b=button(label,()=>{
       if(!multiple)return answer(id===q.ans[0],[id]);
       const index=chosen.indexOf(id);
@@ -1924,7 +1927,7 @@ function newGame(name,student=null){
 }
 function render(){
   if(showingHome||!s.started){
-    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>市長上任的第一個清晨</b><p>河灣市送來 25 封居民來信：有人查不到公車到站時間，有人擔心停水公告是假的，也有人想知道舊手機該怎麼安全回收。你剛接下市長印信，得先聽懂每個人的難題，再用有限預算安排合適的公共服務。每一項建設，都是對居民的一個承諾。</p></div><p>先答知識題取得預算與建設機會，再從五種方案中挑選能解決陳情的建設。答錯會扣預算，連錯三題會自動扣總成績 5 分，下一題提供解題提示；建設不符則遭議員否決、滿意度 -5。解決 25 件心願可領證書；滿意度低於 20 將遭罷免。</p>${studentForm()}<p><a href="teacher.html" style="color:#17696b;font-weight:700">教師後台</a></p></div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
+    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>市長上任的第一個清晨</b><p>河灣市送來 25 封居民來信：有人查不到公車到站時間，有人擔心停水公告是假的，也有人想知道舊手機該怎麼安全回收。你剛接下市長印信，得先聽懂每個人的難題，再用有限預算安排合適的公共服務。每一項建設，都是對居民的一個承諾。</p></div><p>先答知識題取得預算與建設機會，再從五種方案中挑選能解決陳情的建設。建設不符則遭議員否決、滿意度 -5。解決 25 件心願可領證書；滿意度低於 20 將遭罷免。</p>${studentForm()}<p><a href="teacher.html" style="color:#17696b;font-weight:700">教師後台</a></p></div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
     bindStudentForm();
     return;
   }
@@ -1939,15 +1942,21 @@ if(s.served.length>=25&&!Number.isInteger(s.pendingThanks)){
   }
   if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
   const q=qs[s.order[s.idx]];app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="sound-toggle" class="sound-toggle" onclick="toggleSound()">${soundEnabled?'🔊 音效開':'🔇 音效關'}</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
-  if(s.phase==="review" || s.wrong>0){
-    if(s.phase!=="review"){
-      s.phase="review";s.penalty="先前作答的扣款已記入城市紀錄。";save();
-    }
-    wrongReview(q);return;
+  if(s.phase==='corrected'){
+    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>你已經找到正確答案了。</p><button id="continue">繼續答題</button></div>';
+    app.querySelector('#continue').onclick=next;return;
   }
-  if(s.hint)app.querySelector('.options').insertAdjacentHTML('beforebegin',
-    '<aside class="study hint" role="status"><strong>💡 市長小幫手 · 已扣總成績 5 分</strong><p>先看解題提示，再自己選出答案。</p>'+solution(q)+'</aside>');
-  showQuestion(q);}
+  if(s.phase==='review'){s.phase='quiz';s.attempts=3;save()}
+  if(s.attempts){
+    const correcting=s.attempts>=3;
+    app.querySelector('.options').insertAdjacentHTML('beforebegin',
+      '<aside class="study hint" role="status">'+(correcting?
+      '<strong>請讀完解說，再動手訂正。</strong>'+solution(q):
+      '<strong>💡 '+clues[q.id-1]+'。再試試看！</strong>')+'</aside>');
+    if(correcting)app.querySelector('.quiz-budget-note').hidden=true;
+  }
+  showQuestion(q);
+}
 
 function answerList(q,ids){
   const labels=new Map(q.opts),list=q.type.includes('排序')?'ol':'ul';
@@ -1968,65 +1977,34 @@ function reviewBook(){
   const errors=s.errors||[];
   if(!errors.length)return '<p>錯題回顧 · '+(s.errors?'這次沒有答錯，做得好！':'舊存檔沒有錯題明細。')+'</p>';
   return '<section class="study"><h2>錯題回顧 · '+errors.length+' 題</h2><p>點開原題，對照你的答案與解說。'+
-    (s.hints?'提示共 '+s.hints+' 次，總成績扣 '+s.hints*5+' 分，最低 0 分。':'')+'</p>'+
+    '</p>'+
     errors.map(e=>{
       const q=qs.find(item=>item.id===e.id);
       return q?'<details><summary>第 '+e.round+' 題 · '+escapeHTML(q.type)+' ｜ '+escapeHTML(q.title)+'</summary>'+studyCard(q,e)+'</details>':'';
     }).join('')+'</section>';
 }
-function wrongReview(q){
-  const panel=document.querySelector('#feedback');
-  const entry=s.errors?.at(-1);
-  app.querySelector('.quiz-budget-note').hidden=true;
-  panel.innerHTML=`<section class="study" role="status"><h3>答錯了 · 本題 0 分</h3>
-    <p>${s.penalty}本回合暫停建設。</p>
-    ${s.hint?'<div class="study hint"><strong>連錯三題，總成績 −5 分</strong><br>下一題會顯示解題提示。</div>':''}
-    ${studyCard(q,entry?.round===s.done+1?entry:null)}
-    <button id="continue">繼續答題</button><small aria-live="polite"></small></section>`;
-  const button=panel.querySelector('button');
-  let visibleTime=0, last=performance.now();
-  function count(){
-    if(!button.isConnected){clearInterval(timer);return}
-    const now=performance.now();
-    if(!document.hidden)visibleTime+=now-last;
-    last=now;
-  }
-  const timer=setInterval(count,100);
-  button.onclick=()=>{
-    count();
-    if(visibleTime<2000){panel.querySelector('small').textContent=' 請仔細閱讀';return}
-    clearInterval(timer);button.disabled=true;next();
-  };
-}
 function answer(correct,picks){
-  if(s.phase && s.phase!=='quiz')return;
-  s.hint=false;
+  if(s.phase!=='quiz')return;
+  const q=qs[s.order[s.idx]],n=s.attempts||0;
   if(!correct){
-    (s.errors??=[]).push({id:qs[s.order[s.idx]].id,round:s.done+1,picks:[...picks]});
-    s.streak=(s.streak||0)+1;
-    if(s.streak===3){
-      s.streak=0;s.hint=true;s.hints=(s.hints||0)+1;
-      // Carry unused deductions forward when the current total is below five.
-      s.rawScore=(s.rawScore??s.score)-5;
+    if(!n)(s.errors??=[]).push({id:q.id,round:s.done+1,picks:[...picks]});
+    s.attempts=Math.min(3,n+1);
+    if(n===2){
+      s.rawScore=(s.rawScore??s.score)-3;
       s.score=Math.max(0,s.rawScore);
     }
-    const before=s.budget;
-    if(before>0){
-      const deducted=Math.min(before,5);
-      s.budget=before-deducted;
-      s.penalty='答錯扣除 '+deducted+' 點預算（'+before+' → '+s.budget+'）。';
-    }else{
-      const previous=s.stats.滿意;
-      s.stats.滿意=Math.max(0,previous-2);
-      s.penalty=`預算已用完，居民滿意度由 ${previous} 變為 ${s.stats.滿意}。`;
-    }
-    s.complaint++;s.phase='review';save();playSound('retry');render();return;
+    save();playSound('retry');render();
+    app.querySelector('.study.hint').scrollIntoView({block:'nearest'});
+    return;
   }
-  playSound('success');s.phase='build';s.streak=0;s.rawScore=(s.rawScore??s.score)+2;s.score=Math.max(0,s.rawScore);s.budget+=3;save();
-  document.querySelectorAll('.quiz button,.quiz select').forEach(el=>el.disabled=true);
-  const q=qs[s.order[s.idx]];
-  const panel=document.querySelector('#feedback');
-  panel.innerHTML=`<div class="good"><h3>✅ 答對了！</h3><p>${q.note}</p><p>本題得到 2 分，預算 +3。${s.rawScore<0?"尚有 "+(-s.rawScore)+" 分提示費待抵扣。":""}</p><button>選擇市政行動</button></div>`;
+  playSound('success');
+  if(n>=3){
+    s.phase='corrected';save();render();return;
+  }
+  s.phase='build';s.rawScore=(s.rawScore??s.score)+4-n;
+  s.score=Math.max(0,s.rawScore);s.budget+=3;save();
+  const panel=app.querySelector('.quiz');
+  panel.innerHTML='<div class="good"><h3>答對了！預算 +3</h3><p>'+escapeHTML(q.note)+'</p><button>選擇市政行動</button></div>';
   panel.querySelector('button').onclick=action;
 }
 function showPlacement(){
@@ -2056,7 +2034,7 @@ function action(){
  panel.querySelector('#reserve').onclick=()=>{s.news='這次暫緩建設，居民陳情仍會保留。';next()};
 }
 function next(){
- s.phase="quiz";s.offers=null;s.pending=null;s.done++;s.idx++;s.wrong=0;
+ s.phase="quiz";s.offers=null;s.pending=null;s.done++;s.idx++;s.wrong=0;s.attempts=0;s.layout=null;
  if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
  if(s.stats.滿意<20)s.gameOver=true;
  save();render()

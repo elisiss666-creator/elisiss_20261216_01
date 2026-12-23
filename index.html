@@ -86,6 +86,19 @@ header span{background:#ffffff1e;border:1px solid #ffffff30;border-radius:12px;p
 .study summary{cursor:pointer;font-weight:800;padding:7px}
 .study.hint{background:#fff0ab;border:3px solid #ea9721}
 .study.hint strong{font-size:1.16em;color:#904000}
+
+.prologue{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#3d9088,#113d51);padding:12px;color:#173e52}
+.book{width:min(98%,1000px,max(680px,119vh));background:#fff9e8;border-radius:24px;overflow:hidden;box-shadow:0 18px 48px #00212d70;border:4px solid #fff4cd}
+.landscape{aspect-ratio:2;background:url('art/river-opening.webp') center top/100% 300% no-repeat;position:relative}
+.book button{font-size:clamp(16px,1.5vw,20px);padding:10px 18px;min-height:44px;border-radius:30px;background:#11685f;box-shadow:0 3px #084940;color:white;border:0}
+.book #music{position:absolute;right:14px;top:12px;background:#103747e8}
+.book-copy{padding:clamp(16px,2vh,26px) 4%;border-top:5px solid #ebb341}
+.book-copy h2{font-size:clamp(22px,2.3vw,32px);margin:0;color:#804116}
+.book-copy p{font-size:clamp(18px,1.65vw,23px);line-height:1.6;margin:10px 0 16px}
+.book nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.book #advance{margin-left:auto}
+.book #prev{background:#fff3cf;color:#70430c;box-shadow:0 3px #e4c074}
+@media(max-height:760px) and (min-width:800px){.book{width:min(97%,105vh)}.book-copy p{font-size:18px;margin:6px 0 10px}.book-copy{padding:12px 3%}.book-copy h2{font-size:23px}}
 </style></head><body><div id="app"></div><script>const residentAvatars=["art/inline-media/f2889fdc43d58f018328.webp", "art/inline-media/3f1a005e62ffb1eb0f6b.webp", "art/inline-media/e64e42b1bb3cb48c2535.webp", "art/inline-media/6504c3bd28282f048998.webp", "art/inline-media/d26b7f34f8aafa6407d1.webp", "art/inline-media/80b6321953174f0dbf47.webp"];
 const gameSounds={"success": "art/inline-media/f279cf05d5acbd83199b.mp3", "retry": "art/inline-media/931b1b3805499ff4f17d.mp3", "place": "art/inline-media/9ef96220f24c1a7cb138.mp3", "finish": "art/inline-media/625c9dcb01304371b4cf.mp3", "page": "art/inline-media/e162eb70faafa4de2582.mp3"};
 const buildingArt=["art/inline-media/a8949a20545cba2a3efa.png", "art/inline-media/373b6a6fc60180ed9856.png", "art/inline-media/a08a6bfada6969435ca0.png", "art/inline-media/6f7b796b98a405d0466e.png", "art/inline-media/fef8abbff5b54e1754ab.png", "art/inline-media/bcc4662cb3dd65e43f24.png", "art/inline-media/5ce3b05e573a8feb7eea.png", "art/inline-media/2fad642d3bb23df23e0e.png"];
@@ -1753,7 +1766,7 @@ function letterCard(){
 function showTutorial(){
  if(!s.tutorialPending)return;
  const overlay=document.createElement('div');overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','tutorial-title');
- overlay.innerHTML=`<div class="wish-dialog tutorial-dialog"><small>市長任務 · 操作說明</small><h2 id="tutorial-title">先理解問題，再安排建設</h2><ol><li>先回答右側知識題；答對可獲得 3 點預算，並取得一次建設機會。</li><li>從五種方案中選擇能解決目前居民陳情的建設，再點地圖上的空地放置。</li><li>選到不符的建設會被議員否決，滿意度扣 5；之後需再答對一題才能取得新選項。</li><li>解決這位居民的心願後，按「接下陳情」迎接下一位居民。</li></ol><button id="tutorial-read">開始處理陳情</button></div>`;
+ overlay.innerHTML=`<div class="wish-dialog tutorial-dialog"><small>市長任務 · 操作說明</small><h2 id="tutorial-title">先理解問題，再安排建設</h2><ol><li>先回答右側知識題；答對可獲得 3 點預算，並取得一次建設機會。</li><li>從五種方案中選擇能解決目前居民陳情的建設，再點地圖上的空地放置。</li><li>選到不符的建設會被議員否決，滿意度扣 5；之後需再答對一題才能取得新選項。</li><li>解決心願後，按「接下陳情」迎接下一位居民。完成 25 件心願就能領證書！滿意度低於 20 時，居民會罷免市長。</li></ol><button id="tutorial-read">開始處理陳情</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#tutorial-read');button.focus();button.onclick=()=>{s.tutorialPending=false;save();overlay.remove();showWishNotice()};
 }
 function showThanksNotice(){
@@ -1923,14 +1936,39 @@ function goHome(){showingHome=true;save();render()}
 function newGame(name,student=null){
   s={started:true,name,student,startedAt:Date.now(),timerVersion:1,rulesVersion:3,gameOver:false,order:shuffle([...qs.keys()]),wishOrder:shuffle(letters.map((_,i)=>i)),idx:0,done:0,wrong:0,errors:[],streak:0,hints:0,hint:false,phase:'quiz',budget:10,score:0,
      stats:{滿意:35,環境:50,公平:50,安全:50,交通:50},plots:Array(25).fill(null),plotWishes:{},pending:null,pendingThanks:null,offers:null,buildings:[],served:[],missed:[],tutorialPending:true,pendingWishNotice:null,complaint:0,helps:3};
-  s.pendingWishNotice=s.wishOrder[0];showingHome=false;save();playSound('page');render();
+  s.pendingWishNotice=s.wishOrder[0];s.chapter=0;showingHome=false;save();render();
+}
+const opening=[
+ ['橋上的小信差','清晨，小晴拿著一封信，跑過河灣市的石橋。今天是你當市長的第一天，她想趕在上學前，親手把信交給你。','聽小晴說','小晴拿著信跑過石橋，遠處是市政府'],
+ ['阿公還要等多久？','「昨天我陪阿公去看醫生。我們在站牌旁等了好久，阿公一直看手錶，怕趕不上掛號。他沒有手機，要怎麼知道公車快到了呢？」','收下小晴的信','小晴和阿公坐在公車站，阿公低頭看手錶'],
+ ['桌上的 25 封信','你接過信，桌上剛好有了 25 封。每封信都寫著一個難題。市裡的錢有限，你得先答題爭取預算，再想想，蓋什麼才能幫上忙？','接下市長任務','小晴把信交給市長，桌上放著許多信和城市模型']
+];
+let scoreMusic;
+function openingScene(){
+ const i=s.chapter,[heading,words,caption,alt]=opening[i];
+ app.innerHTML=`<div class="prologue"><article class="book"><div class="landscape" style="background-position:center ${i*50}%"><span role="img" aria-label="${alt}"></span><button id="music"></button></div><div class="book-copy" aria-live="polite"><h2>${heading}</h2><p>${words}</p><nav><b>序章　${i+1} / 3</b>${i?'<button id="prev">上一頁</button>':''}<button id="advance">${caption} →</button></nav></div></article></div>`;
+ const music=app.querySelector('#music');
+ if(!scoreMusic){scoreMusic=new Audio('art/river-morning.mp3');scoreMusic.volume=.32;scoreMusic.loop=true}
+ const track=scoreMusic;
+ function update(){music.textContent=track.paused?'♫ 播放音樂':'♫ 暫停音樂'}
+ function play(){track.play().then(update).catch(update)}
+ update();
+ if(localStorage.cityStoryMusic!=='off'&&track.paused)play();
+ music.onclick=()=>{if(track.paused){localStorage.cityStoryMusic='on';play()}else{track.pause();localStorage.cityStoryMusic='off';update()}};
+ if(i)app.querySelector('#prev').onclick=()=>{s.chapter--;save();openingScene()};
+ app.querySelector('#advance').onclick=()=>{
+   if(i<2){s.chapter++;save();openingScene();return}
+   track.pause();scoreMusic=null;delete s.chapter;s.startedAt=Date.now();save();render()
+ };
+ window.scrollTo(0,0);
 }
 function render(){
   if(showingHome||!s.started){
-    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>市長上任的第一個清晨</b><p>河灣市送來 25 封居民來信：有人查不到公車到站時間，有人擔心停水公告是假的，也有人想知道舊手機該怎麼安全回收。你剛接下市長印信，得先聽懂每個人的難題，再用有限預算安排合適的公共服務。每一項建設，都是對居民的一個承諾。</p></div><p>先答知識題取得預算與建設機會，再從五種方案中挑選能解決陳情的建設。建設不符則遭議員否決、滿意度 -5。解決 25 件心願可領證書；滿意度低於 20 將遭罷免。</p>${studentForm()}<p><a href="teacher.html" style="color:#17696b;font-weight:700">教師後台</a></p></div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
+    app.innerHTML=`<section class="home-screen"><div class="home-copy"><small>河灣市 · 市長辦公室</small><h1>城市小市長</h1><h2>聽見居民的心願，親手建設城市</h2><div class="story-card"><b>河灣市的 25 封信</b><p>今天是你上任的第一天。小晴一早就跑來市政府，手裡緊緊握著一封信。她遇到了什麼事？</p></div>${studentForm()}<p><a href="teacher.html" style="color:#17696b;font-weight:700">教師後台</a></p></div><img class="home-board" src="${coverArt}" alt="城市小市長：夢想城市全景展開"></section>`;
     bindStudentForm();
     return;
   }
+  if(Number.isInteger(s.chapter)){openingScene();return}
   if(s.gameOver||s.stats.滿意<20){
  s.gameOver=true;save();
  app.innerHTML=`<section class="report recall-report"><img class="recall-image" src="art/罷免結局.png" alt="市長難過地坐在議會桌前，憤怒的居民舉著陳情書表達不滿"><div class="recall-copy"><small>河灣市民大會 · 罷免連署通過</small><h1>市長任期提前結束</h1><p>居民滿意度降到 ${s.stats.滿意}，低於 20。民眾聯署罷免通過，這一任城市建設暫告一段落。</p><p>這次成功解決 ${s.served.length}／25 件居民陳情。</p>${reviewBook()}<button id="restart-game">重新開始</button></div></section>`;

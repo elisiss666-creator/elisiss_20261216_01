@@ -104,7 +104,7 @@ header span{background:#ffffff1e;border:1px solid #ffffff30;border-radius:12px;p
 .petition h2{margin:9px 0 16px;font-size:clamp(21px,3vw,29px)}
 .resident-talk{display:flex;align-items:center;gap:18px;margin-bottom:16px}
 .resident-talk div{text-align:center;color:#14586a}
-.resident-talk img{display:block;width:clamp(74px,15vw,134px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ecbe67;margin-bottom:5px}
+.resident-talk .portrait{display:block;width:clamp(74px,15vw,134px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ecbe67;margin-bottom:5px}
 .resident-talk p,.appeal-copy{background:white;border:2px solid #ecd9ae;border-radius:18px;padding:14px;color:#173950;font-size:clamp(17px,2vw,21px)}
 .resident-talk p{position:relative;flex:1}
 .resident-talk p:before{content:'';position:absolute;top:40%;left:-9px;width:14px;height:14px;background:white;border:solid #ecd9ae;border-width:0 0 2px 2px;transform:rotate(45deg)}
@@ -118,8 +118,8 @@ header span{background:#ffffff1e;border:1px solid #ffffff30;border-radius:12px;p
 .guide-body{padding:18px}.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .tasks article{background:#e5f5ef;border-radius:16px;padding:12px;color:#135559}
 .tasks article:nth-child(even){background:#fff0cb;color:#814810}
-.tasks b{font-size:18px}.tasks img,.tasks em{display:grid;place-items:center;margin:10px auto;width:80px;height:74px;object-fit:contain;border-radius:18px;font:900 24px system-ui}
-.tasks article:first-child img{object-fit:cover;object-position:center 18%}.tasks article:last-child em{background:#c2ef89;color:#076653;font-size:46px}
+.tasks b{font-size:18px}.tasks img,.tasks .portrait,.tasks em{display:grid;place-items:center;margin:10px auto;width:80px;height:74px;object-fit:contain;border-radius:18px;font:900 24px system-ui}
+.tasks .portrait{width:auto;aspect-ratio:1;display:block}.tasks article:last-child em{background:#c2ef89;color:#076653;font-size:46px}
 .tasks p,.risk-note{font-size:17px;line-height:1.5;color:#1c4051}
 .fieldguide .win-note,.reward-line{background:#0d655b;color:#fff7cf;border-radius:14px;text-align:center;padding:10px;margin:12px 0;font-weight:800;font-size:19px}
 .risk-note strong{color:#a33b22}.guide-body button{margin-top:14px}
@@ -129,7 +129,7 @@ header span{background:#ffffff1e;border:1px solid #ffffff30;border-radius:12px;p
 #pauseBox label{display:block;font-size:19px;font-weight:bold;margin:20px 0}
 #pauseBox output{float:right}#pauseBox input{width:100%;height:30px;accent-color:#107e72;padding:0}
 #pauseBox button{width:100%}
-@media(max-width:720px){.tasks{grid-template-columns:1fr 1fr}.tasks img,.tasks em{height:48px;margin:5px auto}.tasks article{padding:9px}.guide-body{padding:10px}.guide-head{padding:14px;background-size:cover}.tasks p,.risk-note{font-size:16px}}
+@media(max-width:720px){.tasks{grid-template-columns:1fr 1fr}.tasks img,.tasks .portrait,.tasks em{height:48px;margin:5px auto}.tasks article{padding:9px}.guide-body{padding:10px}.guide-head{padding:14px;background-size:cover}.tasks p,.risk-note{font-size:16px}}
 </style></head><body><div id="app"></div><script>const residentAvatars=["art/inline-media/f2889fdc43d58f018328.webp", "art/inline-media/3f1a005e62ffb1eb0f6b.webp", "art/inline-media/e64e42b1bb3cb48c2535.webp", "art/inline-media/6504c3bd28282f048998.webp", "art/inline-media/d26b7f34f8aafa6407d1.webp", "art/inline-media/80b6321953174f0dbf47.webp"];
 const gameSounds={"success": "art/inline-media/f279cf05d5acbd83199b.mp3", "retry": "art/inline-media/931b1b3805499ff4f17d.mp3", "place": "art/inline-media/9ef96220f24c1a7cb138.mp3", "finish": "art/inline-media/625c9dcb01304371b4cf.mp3", "page": "art/inline-media/e162eb70faafa4de2582.mp3"};
 const buildingArt=["art/inline-media/a8949a20545cba2a3efa.png", "art/inline-media/373b6a6fc60180ed9856.png", "art/inline-media/a08a6bfada6969435ca0.png", "art/inline-media/6f7b796b98a405d0466e.png", "art/inline-media/fef8abbff5b54e1754ab.png", "art/inline-media/bcc4662cb3dd65e43f24.png", "art/inline-media/5ce3b05e573a8feb7eea.png", "art/inline-media/2fad642d3bb23df23e0e.png"];
@@ -1833,11 +1833,15 @@ if(!s.plotWishes)s.plotWishes={};
 if(!Array.isArray(s.order)||s.order.length===0)s.order=shuffle([...qs.keys()]);
 if(s.rulesVersion!==3){s.rulesVersion=3;s.wishOrder=shuffle(letters.map((_,i)=>i));s.tutorialPending=!!s.started;s.offers=null;s.pending=null;s.phase='quiz';s.pendingThanks=null;s.missed=[];s.pendingExpiredNotice=null;const nextId=activeWishIndex();s.pendingWishNotice=s.started&&nextId>=0?nextId:null;s.gameOver=s.stats.滿意<20;save()}
 residentAvatars.push(...[0,1,2,3].map(n=>'art/neighbor-'+n+'.webp'));
+function portrait(index,extra=''){
+ const [zoom,x,y]=({0:[142,52,1],1:[136,25,4],2:[100,50,0],5:[135,70,0]})[index]||[100,50,50];
+ return `<span aria-hidden="true" class="portrait ${extra}" style="background:url('${residentAvatars[index]}') ${x}% ${y}% / ${zoom}% auto no-repeat"></span>`;
+}
 const avatarByWish=[2,7,0,5,1,2,8,7,1,5,1,9,5,0,1,6,1,2,7,0,8,1,5,2,5];
 function letterCard(){
  const active=pendingWish()[0];if(!active)return '';
  const {letter:l,i:id}=active,sequence=s.served.length+1;
- return `<article class="wish-strip"><img class="resident-avatar" src="${residentAvatars[avatarByWish[id]]}" alt="${l.who}"><span class="wish-number">第 ${sequence} 件陳情</span><div class="wish-text"><strong>${l.who}說：「${l.need}」</strong><span>請選擇一項能幫助${l.who}的建設。</span></div><span class="wish-status">待回應</span></article>`;
+ return `<article class="wish-strip">${portrait(avatarByWish[id],'resident-avatar')}<span class="wish-number">第 ${sequence} 件陳情</span><div class="wish-text"><strong>${l.who}說：「${l.need}」</strong><span>請選擇一項能幫助${l.who}的建設。</span></div><span class="wish-status">待回應</span></article>`;
 }
 function showTutorial(){
  if(!s.tutorialPending)return;
@@ -1845,7 +1849,7 @@ function showTutorial(){
  overlay.innerHTML=`<div class="wish-dialog fieldguide">
  <div class="guide-head"><small>河灣市　／　小市長上任指南</small><h2 id="tutorial-title">怎麼幫居民實現心願？</h2></div>
  <div class="guide-body"><div class="tasks">
- <article><b>1　聽居民說</b><img src="${residentAvatars[1]}" alt=""><p>讀一讀居民的話，找出他遇到的困難。</p></article>
+ <article><b>1　聽居民說</b>${portrait(1)}<p>讀一讀居民的話，找出他遇到的困難。</p></article>
  <article><b>2　答題賺預算</b><em>💰 +3</em><p>答對知識題，得到 <strong>3 點預算</strong>和一次建設機會。</p></article>
  <article><b>3　選一項建設</b><img src="${buildingArt[1]}" alt=""><p>比較五個方案，選出最能解決問題的那一項。</p></article>
  <article><b>4　點空地蓋好</b><em>＋</em><p>點地圖上的「＋」。收到感謝後，按「接下陳情」。</p></article></div>
@@ -1859,7 +1863,7 @@ function showThanksNotice(){
  const l=letters[id],overlay=document.createElement('div');overlay.className='wish-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','thanks-title');
  overlay.innerHTML=`<div class="wish-dialog petition thanks-dialog"><small>★ 已解決 ${s.served.length} / 25 件陳情</small>
  <h2 id="thanks-title">${l.facility}落成了！</h2>
- <div class="resident-talk"><div><img src="${residentAvatars[avatarByWish[id]]}" alt=""><b>${l.who}</b></div><p>「${l.reply.includes("謝謝")?"":"謝謝小市長！"}${l.reply}」</p></div>
+ <div class="resident-talk"><div>${portrait(avatarByWish[id])}<b>${l.who}</b></div><p>「${l.reply.includes("謝謝")?"":"謝謝小市長！"}${l.reply}」</p></div>
  <div class="reward-line"><img src="${buildingArt[facilities.findIndex(f=>f[1]===l.facility)]}" alt=""><b>♥ 感謝獎勵・滿意度 ＋3<br>目前滿意度 ${s.stats.滿意} / 100</b></div>
  <button id="next-wish">${s.served.length===25?'領取通關證書':'接下陳情'} →</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#next-wish');button.focus();button.onclick=()=>{s.pendingThanks=null;save();overlay.remove();next()};
@@ -1871,7 +1875,7 @@ function showWishNotice(){
  const ready=s.phase==='build';
  overlay.innerHTML=`<div class="wish-dialog petition"><small>河灣市・居民陳情　${s.served.length+1} / 25</small>
  <h2 id="wish-dialog-title">哪一項建設能幫上${l.who}的忙？</h2>
- <div class="resident-talk"><div><img src="${residentAvatars[avatarByWish[id]]}" alt=""><b>${l.who}</b></div><p>「${l.quote}」</p></div>
+ <div class="resident-talk"><div>${portrait(avatarByWish[id])}<b>${l.who}</b></div><p>「${l.quote}」</p></div>
  <div class="steps"><b>小市長的任務</b><p>${ready?'':'先答對知識題，取得預算和建設機會。'}請從五個方案中選出能解決${l.who}問題的建設，再點地圖上的「＋」蓋好它。</p></div>
  <button id="wish-read">${ready?'選擇建設':'先答題，爭取預算'} →</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#wish-read');button.focus();button.onclick=()=>{gameMusic();s.pendingWishNotice=null;save();overlay.remove()};

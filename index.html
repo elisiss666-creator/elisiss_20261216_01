@@ -1906,11 +1906,11 @@ function showTutorial(){
  <div class="guide-head"><small>河灣市　／　小市長上任指南</small><h2 id="tutorial-title">怎麼幫居民實現心願？</h2></div>
  <div class="guide-body"><div class="tasks">
  <article><b>1　聽居民說</b>${portrait(8)}<p>讀一讀居民的話，找出他遇到的困難。</p></article>
- <article><b>2　答題賺預算</b><em>💰 +3</em><p>一次答對就有 <strong>3 點預算</strong>和一次建設機會。答錯先訂正，再挑戰同概念新題。</p></article>
+ <article><b>2　答題賺預算</b><em>💰 +3</em><p>原題一次答對，就有 <strong>3 點預算</strong>和一次建設機會。答錯先訂正，完成同概念練習後再答下一題。</p></article>
  <article><b>3　選一項建設</b><img src="${buildingArt[1]}" alt=""><p>比較五個方案，選出最能解決問題的那一項。</p></article>
  <article><b>4　點空地蓋好</b><em>＋</em><p>點地圖上的「＋」。收到感謝後，按「接下陳情」。</p></article></div>
  <p class="win-note">🏆 完成 <strong>25 件</strong>心願，領取小市長證書！</p>
- <p class="risk-note">建設不合用，議員會否決，滿意度扣 5。再答對一題，就能重新提案。<br><strong>滿意度低於 20，居民會罷免市長。</strong></p>
+ <p class="risk-note">建設不合用，議員會否決，滿意度扣 5。下一道原題一次答對，就能重新提案。<br><strong>滿意度低於 20，居民會罷免市長。</strong></p>
  <button id="tutorial-read">聽聽第一位居民的心願 →</button></div></div>`;
  app.append(overlay);const button=overlay.querySelector('#tutorial-read');button.focus();button.onclick=()=>{gameMusic();s.tutorialPending=false;save();overlay.remove();showWishNotice()};
 }
@@ -1932,7 +1932,7 @@ function showWishNotice(){
  overlay.innerHTML=`<div class="wish-dialog petition"><small>河灣市・居民陳情　${s.served.length+1} / 25</small>
  <h2 id="wish-dialog-title">哪一項建設能幫上${l.who}的忙？</h2>
  <div class="resident-talk"><div>${portrait(id)}<b>${l.who}</b></div><p>「${l.quote}」</p></div>
- <div class="steps"><b>小市長的任務</b><p>${ready?'':'先答對知識題，取得預算和建設機會。'}請從五個方案中選出能解決${l.who}問題的建設，再點地圖上的「＋」蓋好它。</p></div>
+ <div class="steps"><b>小市長的任務</b><p>${ready?'':'先一次答對原題，取得預算和建設機會。'}請從五個方案中選出能解決${l.who}問題的建設，再點地圖上的「＋」蓋好它。</p></div>
  <button id="wish-read">${ready?'選擇建設':'先答題，爭取預算'} →</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#wish-read');button.focus();button.onclick=()=>{gameMusic();s.pendingWishNotice=null;save();overlay.remove()};
 }
@@ -2283,10 +2283,19 @@ if(s.served.length>=25&&!Number.isInteger(s.pendingThanks)){
     app.querySelectorAll('[data-resident]').forEach(button=>button.onclick=()=>openResidentMemory(Number(button.dataset.resident),button));
     showSchoolRanks();return;
   }
-  if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
+  if(s.idx>=s.order.length)startReviewRound();
+  if(s.practice&&s.phase==='build'){
+    // An older save may have an unused building opportunity from a practice question.
+    s.phase='practiceDone';s.budget=Math.max(0,s.budget-3);
+    s.pending=null;s.offers=null;save();
+  }
   const q=currentQuestion();app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="pause-game" class="sound-toggle" onclick="pauseGame()">Ⅱ 暫停・音量</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">一次答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
+  if(s.phase==='practiceDone'){
+    app.querySelector('.quiz').innerHTML='<div class="good"><h3>練習完成！</h3><p>'+escapeHTML(q.note)+'</p><p>下一道原題一次答對，就能獲得預算和建設機會。</p><button id="next-question">前往下一題 →</button></div>';
+    app.querySelector('#next-question').onclick=next;return;
+  }
   if(s.phase==='corrected'){
-    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>'+escapeHTML(q.note)+'</p><p>換一個情境，試著一次答對，就可以開始建設。</p><button id="continue">挑戰同概念新題 →</button></div>';
+    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>'+escapeHTML(q.note)+'</p><p>換一個情境練習，完成後再挑戰下一道原題。</p><button id="continue">挑戰同概念新題 →</button></div>';
     app.querySelector('#continue').onclick=startPractice;return;
   }
   if(s.phase==='review'){s.phase='quiz';s.attempts=3;save()}
@@ -2321,7 +2330,7 @@ function startPractice(){
 }
 function learningHelp(q){
   const root=originalQuestion(),topic=practiceBank.topics[topicKey()],attempt=s.attempts||0;
-  app.querySelector('.quiz-budget-note').textContent=attempt?'訂正後，再挑戰一個新情境。':'這題一次答對，就能獲得 3 點預算和一次建設機會。';
+  app.querySelector('.quiz-budget-note').textContent=attempt?'訂正後，再挑戰一個新情境。':'完成這道練習後，就能挑戰下一道原題。';
   let help=s.practice?'<b>換個情境試試看</b><details><summary>重看原題與詳解</summary>'+escapeHTML(root.title)+studyCard(root)+'</details>':'';
   if(attempt){
     help+='<strong>💡 '+escapeHTML(s.practice?topic.hints[0]:clues[root.id-1])+'</strong>';
@@ -2381,7 +2390,9 @@ function answer(correct,picks){
     s.rawScore=(s.rawScore??s.score)+4-n;
     s.score=Math.max(0,s.rawScore);
   }
-  if(n){s.phase='corrected';save();render();return}
+  if(n||s.practice){
+    s.phase=n?'corrected':'practiceDone';save();render();return;
+  }
   s.phase='build';s.budget+=3;save();
   const panel=app.querySelector('.quiz');
   panel.innerHTML='<div class="good"><h3>答對了！預算 +3</h3><p>'+escapeHTML(q.note)+'</p><button>選擇市政行動</button></div>';
@@ -2413,10 +2424,18 @@ function action(){
  });
  panel.querySelector('#reserve').onclick=()=>{s.news='這次暫緩建設，居民陳情仍會保留。';next()};
 }
+function startReviewRound(){
+ const missedIds=new Set((s.errors||[]).map(entry=>entry.id));
+ const all=shuffle([...qs.keys()]);
+ const missed=all.filter(index=>missedIds.has(qs[index].id));
+ const others=all.filter(index=>!missedIds.has(qs[index].id));
+ s.order=[...missed,...others];
+ s.idx=0;
+}
 function next(){
  s.practice=null;s.struggles=0;
  s.phase="quiz";s.offers=null;s.pending=null;s.done++;s.idx++;s.wrong=0;s.attempts=0;s.layout=null;
- if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
+ if(s.idx>=s.order.length)startReviewRound();
  if(s.stats.滿意<20)s.gameOver=true;
  save();render()
 }

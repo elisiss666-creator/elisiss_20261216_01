@@ -1790,7 +1790,7 @@ function gameMusic(){
 }
 function pauseGame(){
  if(document.querySelector('.wish-overlay,#pauseBox'))return;
- const start=Date.now(),box=document.createElement('dialog');
+ const box=document.createElement('dialog');
  box.id='pauseBox';box.setAttribute('aria-labelledby','pauseTitle');
  box.innerHTML='<h2 id="pauseTitle">遊戲已暫停</h2>通關計時已暫停。'+
  [['music','背景音樂'],['fx','遊戲音效']].map(([k,title])=>`<label>${title}<output>${volumes[k]}%</output><input id="level-${k}" aria-label="${title}" type="range" min="0" max="100" value="${volumes[k]}"></label>`).join('')+
@@ -1807,11 +1807,25 @@ function pauseGame(){
  };
  box.onchange=e=>{if(e.target.id==='level-fx')playSound('page')};
  box.querySelector('button').onclick=()=>box.close();
- box.onclose=()=>{if(s.startedAt&&!s.finishedAt)s.startedAt+=Math.max(0,Date.now()-start);save();box.remove()};
+ box.onclose=()=>{box.remove();updatePlayClock()};
  box.showModal();
+ save();
 }
 const app=document.getElementById('app');let s=JSON.parse(localStorage.cityMayor50||'null')||{started:false,done:0,score:0,budget:10,stats:{滿意:35,環境:50,公平:50,安全:50,交通:50},buildings:[],complaint:0,helps:3};
+let playClockStart=null;
+function updatePlayClock(){
+  const now=performance.now();
+  if(playClockStart!==null){
+    s.playedMs=(s.playedMs||0)+Math.max(0,now-playClockStart);
+  }
+  const playing=s.started&&!showingHome&&!document.hidden&&!Number.isInteger(s.chapter)
+    &&!s.finishedAt&&!s.gameOver&&s.stats.滿意>=20
+    &&!document.querySelector('#pauseBox[open]')&&!cloudSession?.conflict;
+  playClockStart=playing?now:null;
+}
 function save(){
+  // Old saves can only be upgraded once play resumes.
+  if(playClockStart!==null)updatePlayClock();
   if(cloudSession?.token===s.student?.token && cloudSession){
     s.cloudRevision=cloudSession.revision;
     s.cloudDirty=true;
@@ -1862,7 +1876,7 @@ const activeWishIndex=()=> (Array.isArray(s.wishOrder)?s.wishOrder:letters.map((
 const currentLetter=()=>letters[Math.max(0,activeWishIndex())];
 function fulfilled(letter){return s.served.includes(letters.indexOf(letter))}
 function pendingWish(){const i=activeWishIndex();return i<0?[]:[{letter:letters[i],i}]}
-if(!s.stats)s.stats={滿意:35,環境:50,公平:50,安全:50,交通:50};if(s.started&&s.timerVersion!==1){delete s.startedAt;s.timerVersion=1;save()}
+if(!s.stats)s.stats={滿意:35,環境:50,公平:50,安全:50,交通:50};if(s.started&&![1,2].includes(s.timerVersion)){delete s.startedAt;s.timerVersion=1;save()}
 if(!Array.isArray(s.served))s.served=[];
 if(!Array.isArray(s.plots)||s.plots.length!==25)s.plots=Array(25).fill(null);
 if(!s.plotWishes)s.plotWishes={};
@@ -1928,9 +1942,15 @@ function formatDuration(ms){
   const seconds=Math.floor(ms/1000);
   return seconds<60?seconds+' 秒':Math.floor(seconds/60)+' 分 '+seconds%60+' 秒';
 }
+function completionMillis(){
+  if(!s.finishedAt)return null;
+  if(s.timerVersion===2)return Math.max(1,Math.round(s.playedMs||0));
+  if(s.timerVersion===1&&s.startedAt)return Math.max(1,s.finishedAt-s.startedAt);
+  return null;
+}
 function completionTime(){
-  if(!s.startedAt||s.timerVersion!==1||!s.finishedAt)return '未記錄';
-  return formatDuration(Math.max(0,s.finishedAt-s.startedAt));
+  const ms=completionMillis();
+  return ms===null?'未記錄':formatDuration(ms);
 }
 const remoteSchoolAPI = location.origin==='https://elisiss666-creator.github.io'
   ? {url:"https://tozytvuruateuyljumjb.supabase.co", key:"sb_publishable_rau4EBvVOTvv8MPhbgDr5Q_qA3rcu_a"}
@@ -1982,6 +2002,8 @@ function flushCloud(){
       if(cloudSession!==session)return;
       if(result.conflict){
         session.conflict=true;
+        updatePlayClock();
+        localStorage.cityMayor50=JSON.stringify(s);
         cloudNotice('進度已在另一個視窗或裝置更新。請回首頁重新登入接續。');
         return;
       }
@@ -2006,7 +2028,21 @@ function flushCloud(){
   })();
 }
 window.addEventListener('online',flushCloud);
-window.addEventListener('pagehide',flushCloud);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    if(playClockStart!==null)save();
+  }else updatePlayClock();
+});
+window.addEventListener('pagehide',()=>{
+  if(playClockStart!==null){
+    updatePlayClock();
+    playClockStart=null;
+    save();
+  }
+  flushCloud();
+});
+window.addEventListener('pageshow',updatePlayClock);
+setInterval(()=>{if(playClockStart!==null)save()},15000);
 
 function studentForm(){
   const classes=Array.from({length:15},(_,i)=>601+i);
@@ -2026,7 +2062,15 @@ function bindStudentForm(){
   const form=app.querySelector('#student-form'), nameBox=form.querySelector('#name');
   const error=form.querySelector('#student-error');
   const showError=message=>{error.textContent=message;error.hidden=!message};
-  function resume(){showingHome=false;render()}
+  function resume(){
+    if(s.timerVersion!==2&&!s.finishedAt){
+      s.timerVersion=2;
+      s.playedMs=0;
+      if(!Number.isInteger(s.chapter))s.partialPlayTime=true;
+      save();
+    }
+    showingHome=false;render();
+  }
   function guest(restart){
     if(s.started&&!s.student&&!restart){resume();return}
     if(s.started&&!confirm('開始新局會清除這台裝置上目前的遊戲進度。確定開始？'))return;
@@ -2101,7 +2145,7 @@ function bindStudentForm(){
 }
 function schoolRankTable({results,ownRank}){
   const personal=ownRank?'<p class="my-rank">你的最佳紀錄目前排名第 '+Number(ownRank)+' 名</p>':'';
-  const intro='<h2>全校前 20 名</h2>'+personal+'<p>依通關用時排序，每位學生保留最快一次。</p>';
+  const intro='<h2>全校前 20 名</h2>'+personal+'<p>依通關用時排序，每位學生保留最快一次。新版只累計遊玩中的時間。</p>';
   if(!results.length)return intro+'<p>目前還沒有通關紀錄。</p>';
   const rows=results.map(row=>'<tr><td>'+Number(row.rank)+'</td><td>'+escapeHTML(row.classId)
     +'</td><td>'+escapeHTML(row.name)+'</td><td>'+formatDuration(row.elapsedMs)
@@ -2135,7 +2179,7 @@ async function showSchoolRanks(){
   try{
     const {results,ownRank}=await schoolRequest('complete',{
       token:s.student.token,resolved:s.served.length,score:s.score,rounds:s.done,
-      elapsedMs:Math.max(1,s.finishedAt-s.startedAt)
+      elapsedMs:completionMillis()
     });
     if(!box.isConnected)return;
     box.innerHTML=schoolRankTable({results,ownRank});
@@ -2148,10 +2192,10 @@ async function showSchoolRanks(){
   }
 }
 
-let showingHome=true;
+var showingHome=true;
 function goHome(){showingHome=true;save();render()}
 function newGame(name,student=null){
-  s={started:true,name,student,startedAt:Date.now(),timerVersion:1,rulesVersion:3,gameOver:false,order:shuffle([...qs.keys()]),wishOrder:shuffle(letters.map((_,i)=>i)),idx:0,done:0,wrong:0,errors:[],streak:0,hints:0,hint:false,phase:'quiz',budget:10,score:0,
+  s={started:true,name,student,playedMs:0,timerVersion:2,rulesVersion:3,gameOver:false,order:shuffle([...qs.keys()]),wishOrder:shuffle(letters.map((_,i)=>i)),idx:0,done:0,wrong:0,errors:[],streak:0,hints:0,hint:false,phase:'quiz',budget:10,score:0,
      stats:{滿意:35,環境:50,公平:50,安全:50,交通:50},plots:Array(25).fill(null),plotWishes:{},pending:null,pendingThanks:null,offers:null,buildings:[],served:[],missed:[],tutorialPending:true,pendingWishNotice:null,complaint:0,helps:3};
   s.pendingWishNotice=s.wishOrder[0];s.chapter=0;showingHome=false;save();render();
 }
@@ -2175,7 +2219,7 @@ function openingScene(){
  if(i)app.querySelector('#prev').onclick=()=>{s.chapter--;save();openingScene()};
  app.querySelector('#advance').onclick=()=>{
    if(i<2){s.chapter++;save();openingScene();return}
-   delete s.chapter;s.startedAt=Date.now();save();render()
+   delete s.chapter;updatePlayClock();save();render()
  };
  window.scrollTo(0,0);
 }
@@ -2204,6 +2248,7 @@ function openResidentMemory(id,trigger){
  dialog.showModal();
 }
 function render(){
+  updatePlayClock();
   if(showingHome||!s.started||s.gameOver||s.stats.滿意<20||s.served?.length===25)scoreMusic?.pause();
   else if(!Number.isInteger(s.chapter))gameMusic();
   if(showingHome||!s.started){
@@ -2218,7 +2263,7 @@ function render(){
  document.querySelector('#restart-game').onclick=goHome;return;
 }
 if(s.served.length>=25&&!Number.isInteger(s.pendingThanks)){
-    app.innerHTML=`<section class="report victory-report"><small>任期最後一天 · 河灣市民大會</small><h1>25 封信的回音</h1><p>市長完成 ${s.done} 回合知識挑戰，成功回應 25 件居民陳情，累積獲得 ${s.score} 分。</p>${gratitudeWall()}${reviewBook()}${s.served.length===25?`<section class="certificate"><div class="certificate-art"><img src="${certificateArt}" alt="城市小市長榮譽證書"><div class="certificate-fields"><b class="certificate-name">${escapeHTML(s.name)}</b><span class="certificate-city">河灣市</span><span class="certificate-score">${s.score} 分</span><span class="certificate-time">${completionTime()}</span><span class="certificate-date">${s.finishedAt?new Date(s.finishedAt).toLocaleDateString('zh-TW'):new Date().toLocaleDateString('zh-TW')}</span></div></div><button onclick="showScreenshotHelp()">截圖繳交</button></section>`:`<p class="certificate-locked">完成 25 件居民心願才能領取證書，目前 ${s.served.length}／25 件。</p>`}<section class="school-ranks" id="school-ranks"></section><button onclick="goHome()">回首頁</button></section>`;
+    app.innerHTML=`<section class="report victory-report"><small>任期最後一天 · 河灣市民大會</small><h1>25 封信的回音</h1><p>市長完成 ${s.done} 回合知識挑戰，成功回應 25 件居民陳情，累積獲得 ${s.score} 分。</p>${s.partialPlayTime?'<p>這局在新版計時啟用前已開局，通關時間從更新後接續時開始計算。</p>':''}${gratitudeWall()}${reviewBook()}${s.served.length===25?`<section class="certificate"><div class="certificate-art"><img src="${certificateArt}" alt="城市小市長榮譽證書"><div class="certificate-fields"><b class="certificate-name">${escapeHTML(s.name)}</b><span class="certificate-city">河灣市</span><span class="certificate-score">${s.score} 分</span><span class="certificate-time">${completionTime()}</span><span class="certificate-date">${s.finishedAt?new Date(s.finishedAt).toLocaleDateString('zh-TW'):new Date().toLocaleDateString('zh-TW')}</span></div></div><button onclick="showScreenshotHelp()">截圖繳交</button></section>`:`<p class="certificate-locked">完成 25 件居民心願才能領取證書，目前 ${s.served.length}／25 件。</p>`}<section class="school-ranks" id="school-ranks"></section><button onclick="goHome()">回首頁</button></section>`;
     app.querySelectorAll('[data-resident]').forEach(button=>button.onclick=()=>openResidentMemory(Number(button.dataset.resident),button));
     showSchoolRanks();return;
   }

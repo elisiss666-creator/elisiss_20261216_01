@@ -1908,7 +1908,7 @@ function showTutorial(){
  <article><b>1　聽居民說</b>${portrait(8)}<p>讀一讀居民的話，找出他遇到的困難。</p></article>
  <article><b>2　答題賺預算</b><em>💰 +3</em><p>原題一次答對，就有 <strong>3 點預算</strong>和一次建設機會。答錯先訂正，完成同概念練習後再答下一題。</p></article>
  <article><b>3　選一項建設</b><img src="${buildingArt[1]}" alt=""><p>比較五個方案，選出最能解決問題的那一項。</p></article>
- <article><b>4　點空地蓋好</b><em>＋</em><p>點地圖上的「＋」。收到感謝後，按「接下陳情」。</p></article></div>
+ <article><b>4　點空地蓋好</b><em>＋</em><p>點地圖上的「＋」。收到感謝後，按「接下一個陳情」。</p></article></div>
  <p class="win-note">🏆 完成 <strong>25 件</strong>心願，領取小市長證書！</p>
  <p class="risk-note">建設不合用，議員會否決，滿意度扣 5。下一道原題一次答對，就能重新提案。<br><strong>滿意度低於 20，居民會罷免市長。</strong></p>
  <button id="tutorial-read">聽聽第一位居民的心願 →</button></div></div>`;
@@ -1921,7 +1921,7 @@ function showThanksNotice(){
  <h2 id="thanks-title">${l.facility}落成了！</h2>
  <div class="resident-talk"><div>${portrait(id,'',true)}<b>${l.who}</b></div><p>「${l.reply.includes("謝謝")?"":"謝謝小市長！"}${l.reply}」</p></div>
  <div class="reward-line"><img src="${buildingArt[facilities.findIndex(f=>f[1]===l.facility)]}" alt=""><b>♥ 感謝獎勵・滿意度 ＋3<br>目前滿意度 ${s.stats.滿意} / 100</b></div>
- <button id="next-wish">${s.served.length===25?'領取通關證書':'接下陳情'} →</button></div>`;
+ <button id="next-wish">${s.served.length===25?'領取通關證書':'接下一個陳情'} →</button></div>`;
  app.append(overlay);const button=overlay.querySelector('#next-wish');button.focus();button.onclick=()=>{s.pendingThanks=null;save();overlay.remove();next()};
 }
 function showWishNotice(){

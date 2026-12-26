@@ -1878,7 +1878,7 @@ function showTutorial(){
  <div class="guide-head"><small>河灣市　／　小市長上任指南</small><h2 id="tutorial-title">怎麼幫居民實現心願？</h2></div>
  <div class="guide-body"><div class="tasks">
  <article><b>1　聽居民說</b>${portrait(8)}<p>讀一讀居民的話，找出他遇到的困難。</p></article>
- <article><b>2　答題賺預算</b><em>💰 +3</em><p>答對知識題，得到 <strong>3 點預算</strong>和一次建設機會。</p></article>
+ <article><b>2　答題賺預算</b><em>💰 +3</em><p>一次答對就有 <strong>3 點預算</strong>和一次建設機會。答錯先訂正，再挑戰同概念新題。</p></article>
  <article><b>3　選一項建設</b><img src="${buildingArt[1]}" alt=""><p>比較五個方案，選出最能解決問題的那一項。</p></article>
  <article><b>4　點空地蓋好</b><em>＋</em><p>點地圖上的「＋」。收到感謝後，按「接下陳情」。</p></article></div>
  <p class="win-note">🏆 完成 <strong>25 件</strong>心願，領取小市長證書！</p>
@@ -2127,28 +2127,63 @@ function render(){
  document.querySelector('#restart-game').onclick=goHome;return;
 }
 if(s.served.length>=25&&!Number.isInteger(s.pendingThanks)){
-    app.innerHTML=`<section class="report victory-report"><small>任期最後一天 · 河灣市民大會</small><h1>25 封信的回音</h1><p>市長完成 ${s.done} 回合知識挑戰，成功回應 25 件居民陳情，獲得 ${s.score} 分。</p>${gratitudeWall()}${reviewBook()}${s.served.length===25?`<section class="certificate"><div class="certificate-art"><img src="${certificateArt}" alt="城市小市長榮譽證書"><div class="certificate-fields"><b class="certificate-name">${escapeHTML(s.name)}</b><span class="certificate-city">河灣市</span><span class="certificate-score">${s.score} 分</span><span class="certificate-time">${completionTime()}</span><span class="certificate-date">${s.finishedAt?new Date(s.finishedAt).toLocaleDateString('zh-TW'):new Date().toLocaleDateString('zh-TW')}</span></div></div><button onclick="showScreenshotHelp()">截圖繳交</button></section>`:`<p class="certificate-locked">完成 25 件居民心願才能領取證書，目前 ${s.served.length}／25 件。</p>`}<section class="school-ranks" id="school-ranks"></section><button onclick="goHome()">回首頁</button></section>`;
+    app.innerHTML=`<section class="report victory-report"><small>任期最後一天 · 河灣市民大會</small><h1>25 封信的回音</h1><p>市長完成 ${s.done} 回合知識挑戰，成功回應 25 件居民陳情，累積獲得 ${s.score} 分。</p>${gratitudeWall()}${reviewBook()}${s.served.length===25?`<section class="certificate"><div class="certificate-art"><img src="${certificateArt}" alt="城市小市長榮譽證書"><div class="certificate-fields"><b class="certificate-name">${escapeHTML(s.name)}</b><span class="certificate-city">河灣市</span><span class="certificate-score">${s.score} 分</span><span class="certificate-time">${completionTime()}</span><span class="certificate-date">${s.finishedAt?new Date(s.finishedAt).toLocaleDateString('zh-TW'):new Date().toLocaleDateString('zh-TW')}</span></div></div><button onclick="showScreenshotHelp()">截圖繳交</button></section>`:`<p class="certificate-locked">完成 25 件居民心願才能領取證書，目前 ${s.served.length}／25 件。</p>`}<section class="school-ranks" id="school-ranks"></section><button onclick="goHome()">回首頁</button></section>`;
     app.querySelectorAll('[data-resident]').forEach(button=>button.onclick=()=>openResidentMemory(Number(button.dataset.resident),button));
     showSchoolRanks();return;
   }
   if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
-  const q=qs[s.order[s.idx]];app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="pause-game" class="sound-toggle" onclick="pauseGame()">Ⅱ 暫停・音量</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
+  const q=currentQuestion();app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="pause-game" class="sound-toggle" onclick="pauseGame()">Ⅱ 暫停・音量</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">一次答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
   if(s.phase==='corrected'){
-    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>你已經找到正確答案了。</p><button id="continue">繼續答題</button></div>';
-    app.querySelector('#continue').onclick=next;return;
+    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>'+escapeHTML(q.note)+'</p><p>換一個情境，試著一次答對，就可以開始建設。</p><button id="continue">挑戰同概念新題 →</button></div>';
+    app.querySelector('#continue').onclick=startPractice;return;
   }
   if(s.phase==='review'){s.phase='quiz';s.attempts=3;save()}
-  if(s.attempts){
-    const correcting=s.attempts>=3;
-    app.querySelector('.options').insertAdjacentHTML('beforebegin',
-      '<aside class="study hint" role="status">'+(correcting?
-      '<strong>請讀完解說，再動手訂正。</strong>'+solution(q):
-      '<strong>💡 '+clues[q.id-1]+'。再試試看！</strong>')+'</aside>');
-    if(correcting)app.querySelector('.quiz-budget-note').hidden=true;
-  }
+  if(s.attempts||s.practice)learningHelp(q);
   showQuestion(q);
 }
 
+const practiceBank={"mapping":["oldshop","oldresearch","live","remote","connection","security","copyright","privacy","aiuse","verify","connection","connection","connection","social","copyright","copyright","privacy","security","privacy","law","law","law","leak","aiuse","aiuse","aifair","misinfo","verify","definition","combined","verify","copyright","combined","privacy","law","repair","verify","misinfo","live","combined","aifair","law","copyright","leak","aiuse","combined","social","repair","combined","combined"],"topics":{"oldshop":{"label":"以前的購物方式","hints":["先找出題目說的是哪個年代。","想想沒有網路時，買家要怎麼看見商品。"],"items":[{"title":"阿公回憶年輕時家裡沒有網路，買布做衣服通常怎麼挑？","opts":[["A","到布店看實品"],["B","打開購物 App"],["C","請 AI 下訂單"],["D","用手機直播買布"]],"ans":["A"],"note":"網路不普及時，人們常到實體店面看商品、付款。","type":"單選"},{"title":"阿姨說，小時候網路購物還沒普及，她想試穿新鞋。最可能去哪裡？","opts":[["A","到鞋店試穿"],["B","登入網路商城"],["C","用智慧音箱下單"],["D","進入線上直播"]],"ans":["A"],"note":"到實體店面能親自比較尺寸並試穿。","type":"單選"},{"title":"以前沒有網路商城，家人要買書包並摸摸材質，哪個方法可行？","opts":[["A","到店裡比較書包"],["B","點選網路購物車"],["C","線上掃碼付款後等宅配"],["D","用手機詢問網路賣家"]],"ans":["A"],"note":"沒有網路購物時，可到店裡親自挑選。","type":"單選"}]},"oldresearch":{"label":"以前如何查資料","hints":["注意題目說沒有網路。","想想有什麼地方收藏很多書和工具書。"],"items":[{"title":"網路還沒普及，學生想查家鄉的老地名，哪種做法適合？","opts":[["A","到圖書館翻地方誌"],["B","用手機搜尋"],["C","請線上 AI 寫答案"],["D","打開地圖 App"]],"ans":["A"],"note":"以前常透過圖書館、書籍與工具書查找資料。","type":"單選"},{"title":"學校沒有網路時，同學要找植物名稱，可以怎麼查？","opts":[["A","借植物圖鑑翻閱"],["B","用線上辨識照片"],["C","上網搜尋圖片"],["D","詢問網路聊天機器人"]],"ans":["A"],"note":"紙本圖鑑提供可翻閱的植物資料。","type":"單選"},{"title":"家裡沒有網路，哥哥想了解歷史事件，可先做什麼？","opts":[["A","到圖書館找歷史書"],["B","掃描線上資料庫"],["C","進入網路論壇"],["D","用手機查百科網站"]],"ans":["A"],"note":"紙本書籍也是取得知識的來源。","type":"單選"}]},"live":{"label":"即時交通資訊","hints":["找出會隨時間改變的資訊。","想想哪種資料會隨車子的位置更新。"],"items":[{"title":"校外教學回程遇到塞車，家長要知道公車離站牌多遠，該查什麼？","opts":[["A","即時到站資訊"],["B","去年的交通地圖"],["C","固定發車時刻表"],["D","公車票的票價"]],"ans":["A"],"note":"即時到站資料會依車輛位置更新，固定班表無法反映塞車。","type":"單選"},{"title":"小青不想在站牌久等，出門前哪項資訊最有幫助？","opts":[["A","現在的公車預估到站時間"],["B","車站建造年份"],["C","路線的歷史照片"],["D","昨天的乘車人數"]],"ans":["A"],"note":"當下的預估到站時間能協助安排出門時間。","type":"單選"},{"title":"公車提早進站，哪個工具最可能反映這項變化？","opts":[["A","會更新車輛位置的到站顯示器"],["B","印在紙上的年度路線圖"],["C","售票處的票價海報"],["D","上學期的班次表"]],"ans":["A"],"note":"會隨車輛位置更新的工具能提供當下資訊。","type":"單選"}]},"remote":{"label":"遠端控制家電","hints":["分辨是在取得資料，還是在控制設備。","注意人和家電是不是在不同位置。"],"items":[{"title":"媽媽人在公司，用手機把家中的冷氣關掉，這是什麼應用？","opts":[["A","遠端控制家電"],["B","網路購物"],["C","影片查證"],["D","語言學習"]],"ans":["A"],"note":"利用網路在別處操作家電，屬於遠端控制。","type":"單選"},{"title":"叔叔出門後用 App 關閉家裡的智慧插座，屬於哪種功能？","opts":[["A","遠端操作設備"],["B","下載音樂"],["C","線上訂票"],["D","網路交友"]],"ans":["A"],"note":"使用網路從不同地點操作設備，就是遠端控制。","type":"單選"},{"title":"奶奶坐在臥室，用連網平板關掉客廳的風扇，主要用到什麼？","opts":[["A","遠端家電控制"],["B","網路查詢路線"],["C","生成式 AI 作畫"],["D","線上購買風扇"]],"ans":["A"],"note":"操作連網家電與查詢、購物是不同功能。","type":"單選"}]},"connection":{"label":"資訊科技的便利","hints":["先比較使用前後，哪件事變方便了。","想想距離、時間和取得資訊的方法。"],"items":[{"title":"表姐出國後，家人能透過視訊看見彼此，主要改善了什麼？","opts":[["A","遠距離的即時溝通"],["B","讓所有人不用睡覺"],["C","保證訊息都真實"],["D","取消國家之間的時差"]],"ans":["A"],"note":"視訊方便相隔兩地的人即時交流，但不會改變時差。","type":"單選"},{"title":"地方書店沒有想買的書，店員提供網路訂購，表示什麼？","opts":[["A","購書管道增加了"],["B","實體書店一定消失"],["C","所有網路書都免費"],["D","每個人只能在網路買書"]],"ans":["A"],"note":"資訊科技增加選擇，原有管道也可以繼續存在。","type":"單選"},{"title":"伯伯讀紙本報，也用平板看當天新聞，這說明什麼？","opts":[["A","取得資訊的方式更多了"],["B","紙本資訊一定錯誤"],["C","網路資訊不用查證"],["D","所有人都必須改用平板"]],"ans":["A"],"note":"新舊媒介能並存，使用者可以按需求選擇。","type":"單選"}]},"security":{"label":"可疑連結與裝置安全","hints":["先想想來源是否可信。","不要因為好奇或獎品，就急著開啟未知內容。"],"items":[{"title":"有人傳來陌生檔案說是班級照片，老師卻沒發通知。你應怎麼做？","opts":[["A","先向老師核對，不急著開檔"],["B","先執行程式看看"],["C","轉給全班幫忙測試"],["D","關掉防毒後開啟"]],"ans":["A"],"note":"來源不明的檔案可能有風險，應透過可信管道核實。","type":"單選"},{"title":"影片下方留言叫你點陌生網址領獎，較安全的做法是？","opts":[["A","先不點，查明來源"],["B","輸入帳號看看"],["C","下載對方指定的程式"],["D","把連結分享給更多人"]],"ans":["A"],"note":"不要任意點擊陌生連結或提供帳號資料。","type":"單選"},{"title":"遊戲彈窗要求安裝不明外掛，還說防毒會誤判。該怎麼辦？","opts":[["A","停止安裝並找可信的協助"],["B","照要求關閉防毒"],["C","借同學電腦安裝測試"],["D","先輸入密碼再決定"]],"ans":["A"],"note":"不明程式可能危害裝置安全，不應關閉防護配合安裝。","type":"單選"}]},"copyright":{"label":"授權與作品使用","hints":["先比較作者允許的用途和你打算做的事。","能看到或下載，不代表任何場合都可以使用。"],"items":[{"title":"網頁音樂標示「限私人欣賞」，班上要在公開園遊會播放，該怎麼做？","opts":[["A","確認公開播放是否需另外取得許可"],["B","能下載就直接播放"],["C","把檔名改掉再播放"],["D","只要喜歡就可以播放"]],"ans":["A"],"note":"私人使用與公開播放可能適用不同授權，必須確認用途。","type":"單選"},{"title":"阿文想把網路插畫印成義賣貼紙，作者只允許個人使用，該怎麼做？","opts":[["A","先確認並取得義賣所需的許可"],["B","加自己的名字就能用"],["C","把圖片縮小就不用問"],["D","網路圖片一律可以賣"]],"ans":["A"],"note":"販售、公開散布和個人欣賞的授權可能不同。","type":"單選"},{"title":"小穎要用別人的照片做公開展覽，最該先確認什麼？","opts":[["A","作者是否允許這種使用"],["B","照片按讚人數夠不夠"],["C","能不能刪掉浮水印"],["D","是否能把作者換成自己"]],"ans":["A"],"note":"使用他人作品須尊重授權及作者權益。","type":"單選"}]},"privacy":{"label":"保護個人資料","hints":["先辨認資料能不能讓別人找到或認出你。","想想對方是否真的需要這些資料，能否先查明用途。"],"items":[{"title":"陌生問卷說填住址和證件號碼能領禮物，應先怎麼做？","opts":[["A","不急著填，先查明來源與資料用途"],["B","先填家人的資料"],["C","把證件照片也傳上去"],["D","轉給同學一起填"]],"ans":["A"],"note":"姓名、住址及證件號碼涉及個資，應避免交給不明網站。","type":"單選"},{"title":"活動報名頁要求與活動無關的身分證照片，小婷可以怎麼做？","opts":[["A","向可信的主辦單位確認必要性"],["B","照單全填就好"],["C","用朋友照片代替"],["D","直接把證件貼到留言區"]],"ans":["A"],"note":"提供個資前應核實主辦單位及資料是否必要。","type":"單選"},{"title":"新網友想知道你家的地址和每天放學時間，較安全的做法是？","opts":[["A","不任意透露，找信任的大人商量"],["B","告訴他備用鑰匙在哪"],["C","傳全家行程給他"],["D","用同學地址代替"]],"ans":["A"],"note":"地址和行程能暴露生活位置，應謹慎保護。","type":"單選"}]},"social":{"label":"科技使用與人際互動","hints":["分辨方便聯絡和實際相處是不是同一件事。","想想使用時間是否擠掉了和家人朋友相處的機會。"],"items":[{"title":"小松每天只在線上聊天，卻拒絕和朋友出門活動，哪個想法較合適？","opts":[["A","調整使用時間，也保留面對面相處"],["B","只要有手機就不需要朋友"],["C","所有網路交流都應禁止"],["D","用更多聊天時間解決一切"]],"ans":["A"],"note":"資訊科技方便聯絡，也要兼顧真實生活的人際互動。","type":"單選"},{"title":"家人吃飯時各自滑手機，很少說話，可以怎麼改善？","opts":[["A","約定放下手機，一起聊天"],["B","每人多買一支手機"],["C","全部改傳訊息不用開口"],["D","只比誰看影片最快"]],"ans":["A"],"note":"適度安排使用科技的時間，有助維持面對面交流。","type":"單選"},{"title":"小彤會用視訊聯絡遠方朋友，也參加社區活動，這樣做有何好處？","opts":[["A","兼顧科技便利和生活中的互動"],["B","保證她永遠不會難過"],["C","讓所有網路消息變真實"],["D","以後都不需要休息"]],"ans":["A"],"note":"科技使用與真實互動可以並行，維持適當平衡。","type":"單選"}]},"law":{"label":"法規與個人責任","hints":["先想想規則保護誰，以及使用者能做什麼。","法律訂下界線，日常仍要謹慎行動。"],"items":[{"title":"政府有保護個資的規定，小明上網還需要注意什麼？","opts":[["A","不在陌生網站任意交出資料"],["B","有法律就能隨便填"],["C","只要不留姓名就沒風險"],["D","把帳號借給陌生人"]],"ans":["A"],"note":"法規與個人保護行動需要一起落實。","type":"單選"},{"title":"同學說「網路匿名留言就不用負責」，哪個回應合適？","opts":[["A","侵害別人名譽仍可能要負法律責任"],["B","匿名就能隨便造謠"],["C","只要刪文就從未發生"],["D","留言多就一定合法"]],"ans":["A"],"note":"網路發言也要尊重他人，違法行為可能有法律責任。","type":"單選"},{"title":"著作權相關規定主要在保障什麼？","opts":[["A","創作者對作品的權益"],["B","保證每部影片都好看"],["C","讓所有下載都免費"],["D","讓網路上沒有廣告"]],"ans":["A"],"note":"法規可保障創作及使用行為的權利與責任。","type":"單選"}]},"leak":{"label":"惡意入侵與資料風險","hints":["分清楚是自己的裝置受到影響，還是別人的資料被竊取。","找出事件中資料可能被誰看見。"],"items":[{"title":"學校資料庫被人非法登入，最該擔心什麼？","opts":[["A","學生資料可能被竊取或外洩"],["B","學生自動多放一天假"],["C","全部資料一定更準確"],["D","電腦畫面一定更漂亮"]],"ans":["A"],"note":"惡意入侵可能危害個人資料與隱私。","type":"單選"},{"title":"有人闖入會員系統下載地址清單，主要造成什麼風險？","opts":[["A","會員隱私可能外洩"],["B","每個會員自動獲得禮物"],["C","網站必然變快"],["D","地址資料變得更安全"]],"ans":["A"],"note":"未經許可取得他人資料會危害資料安全和隱私。","type":"單選"},{"title":"電腦執行不明附件後出現異常，與有人入侵資料庫有何差異？","opts":[["A","前者可能引入惡意程式，後者可能竊取資料"],["B","兩者一定能讓裝置加速"],["C","兩者都只影響圖片大小"],["D","兩者都與安全無關"]],"ans":["A"],"note":"不明程式與惡意入侵都可能有安全風險，但行為及直接影響不同。","type":"單選"}]},"aiuse":{"label":"AI 的功能與限制","hints":["先找出工具要幫忙完成哪一項工作。","區分產生內容、回答問題、語言練習和記錄健康。"],"items":[{"title":"小玲對 AI 說「幫我寫一段邀請函」，這是哪種用途？","opts":[["A","依指令生成文字"],["B","核發身分證明"],["C","保證內容永遠正確"],["D","親自到郵局寄信"]],"ans":["A"],"note":"生成式 AI 可依指令產生文字等內容，仍需人檢查。","type":"單選"},{"title":"旅客詢問智慧客服「我的行李遺失了怎麼辦」，主要期待什麼？","opts":[["A","得到相關處理指引"],["B","讓客服替他吃飯"],["C","把所有車站關閉"],["D","把已遺失的物品變新"]],"ans":["A"],"note":"智慧客服能回應問題及提供處理方向。","type":"單選"},{"title":"小哲用 AI 練英語對話，同時用手環記錄步數，哪個說法正確？","opts":[["A","前者協助語言學習，後者記錄健康資訊"],["B","兩者都保證治好疾病"],["C","前者只會網路購物"],["D","後者自動檢查作品授權"]],"ans":["A"],"note":"AI 應用有不同目的，須對應情境判斷。","type":"單選"}]},"aifair":{"label":"AI 作品與公平規則","hints":["注意作品是否用到 AI，以及比賽規則怎麼寫。","若規則不清楚，先釐清再用一致原則處理。"],"items":[{"title":"海報比賽沒有說能不能用 AI，有人提出疑問，主辦單位應怎麼辦？","opts":[["A","釐清適用規則，依公平原則一致處理"],["B","只看誰的朋友多"],["C","偷偷只改一個人的分數"],["D","立刻宣布 AI 使用者都作弊"]],"ans":["A"],"note":"AI 作品涉及規則及公平性，應釐清規範後一致處理。","type":"單選"},{"title":"作文比賽允許查資料，但未說明 AI 代寫，學生應先做什麼？","opts":[["A","詢問並確認比賽規範"],["B","隱瞞代寫假裝全是自己寫的"],["C","認為沒說就一定全部允許"],["D","抄同學的文章"]],"ans":["A"],"note":"使用 AI 參賽前應確認規範及自己的創作責任。","type":"單選"},{"title":"同學把 AI 產生的圖交作業，老師要了解學習成果，哪個做法較負責任？","opts":[["A","說明使用工具的方式與自己完成的部分"],["B","隱藏所有使用紀錄"],["C","假造原始草稿"],["D","說工具永遠比老師正確"]],"ans":["A"],"note":"使用工具時仍要誠實說明，留意規範與公平。","type":"單選"}]},"verify":{"label":"查證可疑訊息","hints":["先停下分享，再留意內容和來源。","找原始發布單位及可信管道核實，不能只看畫面逼真。"],"items":[{"title":"群組傳來停課截圖，日期被裁掉了，較負責任的做法是？","opts":[["A","先不轉傳，向學校的正式管道查證"],["B","立刻傳給全校"],["C","只看按讚數判斷"],["D","看到紅字就相信"]],"ans":["A"],"note":"可疑消息應先停、看、查，確認來源與日期。","type":"單選"},{"title":"影片中的知名人士說要送免費禮物，你懷疑聲音是 AI 做的。該怎麼做？","opts":[["A","先停止分享，核對可信的原始來源"],["B","聲音很像就直接相信"],["C","畫質高就不必核實"],["D","傳給越多人越能辨真假"]],"ans":["A"],"note":"AI 影音可能失真，外觀與聲音逼真不代表可信。","type":"單選"},{"title":"某則颱風撤離通知沒有發布單位，也沒有日期，應如何處理？","opts":[["A","先查清官方消息，再決定是否分享"],["B","把人名改掉就轉傳"],["C","只看朋友有沒有傳"],["D","把日期填成今天就好"]],"ans":["A"],"note":"核對發布單位、日期和相關可信來源，有助避免過期或錯誤訊息。","type":"單選"}]},"repair":{"label":"分享錯訊後的責任","hints":["先想想怎麼避免錯誤繼續擴散。","已收到消息的人，也需要知道查證結果。"],"items":[{"title":"小琳把假停水通知轉到家族群後，發現通知是去年的，該怎麼做？","opts":[["A","停止轉傳並告訴家人查證後的結果"],["B","默默離開群組就好"],["C","再傳一次讓大家猜"],["D","假裝是別人傳的"]],"ans":["A"],"note":"發現分享錯誤資訊時，應停止擴散並向接收者更正。","type":"單選"},{"title":"你分享了 AI 假影片，朋友還在繼續轉傳，哪個做法合適？","opts":[["A","提醒朋友先停止，附上可信的查證結果"],["B","放著不管以免麻煩"],["C","把查證結果刪掉"],["D","再剪一段更誇張的影片"]],"ans":["A"],"note":"更正已分享的錯誤，能減少後續誤會。","type":"單選"},{"title":"同學傳來你先前分享的謠言問真假，你現在已查到真相，應怎麼回？","opts":[["A","說明原訊息有誤，提供可靠來源"],["B","說轉傳多就是真的"],["C","只回一個笑臉不說明"],["D","要求同學也轉傳"]],"ans":["A"],"note":"負責任的更正包括說明錯誤與提供查證依據。","type":"單選"}]},"misinfo":{"label":"假訊息的社會影響","hints":["想想很多人相信錯誤消息之後會做什麼。","不要把轉傳速度當成內容真假的證據。"],"items":[{"title":"假停課通知被很多人分享，可能造成什麼影響？","opts":[["A","家長和學生誤判行程，產生混亂"],["B","消息自動變成官方決定"],["C","所有人更容易了解真相"],["D","學校資料永遠不會錯"]],"ans":["A"],"note":"錯誤消息可能影響判斷，帶來誤解和混亂。","type":"單選"},{"title":"假語音冒充家人求救，可能帶來什麼風險？","opts":[["A","誤導接收者，讓詐騙更容易得逞"],["B","讓所有通話免費"],["C","保證每個人都更安心"],["D","讓姓名自動受到保護"]],"ans":["A"],"note":"AI 假語音可能被用來誤導與詐騙。","type":"單選"},{"title":"有人大量轉傳假的災害畫面，可能造成什麼？","opts":[["A","民眾不安，並影響對實際情況的判斷"],["B","畫面就成為事實"],["C","讓查證變得多餘"],["D","讓防災資訊一定更準確"]],"ans":["A"],"note":"大量假訊息可能引發不安，影響公共理解。","type":"單選"}]},"definition":{"label":"資訊科技與多種功能","hints":["看見資訊是怎麼被處理、傳送或使用的。","分清工具帶來的便利與使用者仍需負責的部分。"],"items":[{"title":"圖書館用電腦查書籍位置，這為何屬於資訊科技應用？","opts":[["A","運用電子設備與程式處理資料"],["B","只因為館員坐著"],["C","因為書全部變成免費"],["D","只因為牆上有插座"]],"ans":["A"],"note":"資訊科技利用電子設備及程式處理、傳送與運用資訊。","type":"單選"},{"title":"社區用網頁發布活動日期，主要運用了什麼？","opts":[["A","用數位工具傳送與取得資訊"],["B","讓所有人不用識字"],["C","取消所有紙本活動"],["D","讓日期永遠不必更新"]],"ans":["A"],"note":"資訊科技能協助人們整理、發布和取得資訊。","type":"單選"},{"title":"學生用平板閱讀新聞，卻直接分享未查證的內容。哪個說法合適？","opts":[["A","取得資訊方便，分享前仍需查證"],["B","用了平板就一定可信"],["C","分享速度比正確更重要"],["D","平板不能閱讀任何新聞"]],"ans":["A"],"note":"資訊科技帶來便利，使用者仍需判斷資訊真偽。","type":"單選"}]},"combined":{"label":"綜合判斷與負責使用","hints":["先把情境拆成「連結、個資、作品或消息」幾類。","每一類都先確認來源、用途或許可，再決定行動。"],"items":[{"title":"活動網頁同時提供來路不明的下載檔、索取證件照片，也放了未授權圖片，哪個處理較合適？","opts":[["A","不急著下載或交資料，並核實圖片授權"],["B","有圖片就全部可信"],["C","先交證件再問用途"],["D","下載後轉給全班測試"]],"ans":["A"],"note":"裝置安全、個資及著作權要分別檢查，不能只看網站好不好看。","type":"單選"},{"title":"小隊想分享 AI 新聞並用網路歌曲配公開影片，應怎麼做？","opts":[["A","查證新聞，並確認音樂的公開使用許可"],["B","AI 寫的就不必查"],["C","音樂好聽就一定能公開用"],["D","只改標題就能避免所有問題"]],"ans":["A"],"note":"同一活動可能同時涉及資訊真實性與作品授權。","type":"單選"},{"title":"新網友傳可疑影片和陌生連結，還索取地址。哪個行動組合較安全？","opts":[["A","停止轉傳、避免亂點連結，不任意提供個資"],["B","先交地址換取信任"],["C","下載並幫忙大量轉傳"],["D","影片看起來真就照做"]],"ans":["A"],"note":"面對多項風險，應分別查證消息、保護裝置及個人資料。","type":"單選"}]}}};
+function originalQuestion(){return qs[s.order[s.idx]]}
+function currentQuestion(){return s.practice || originalQuestion()}
+function topicKey(){return practiceBank.mapping[originalQuestion().id-1]}
+function startPractice(){
+  if(s.phase!=='corrected')return;
+  const key=topicKey(), history=s.practiceHistory??={}, seen=history[key]||[];
+  const pool=practiceBank.topics[key].items.map((item,i)=>({...item,id:key+'-'+i}));
+  // After the three individual cases, compare two residents' responses.
+  const pairs=pool.map((first,i)=>{
+    const second=pool[(i+1)%pool.length];
+    const correct=item=>item.opts.find(([id])=>item.ans.includes(id))[1];
+    const wrong=item=>shuffle(item.opts.filter(([id])=>!item.ans.includes(id)))[0][1];
+    const a=correct(first),b=correct(second),x=wrong(first),y=wrong(second);
+    return {id:key+'-pair-'+i,type:'單選',title:'兩位居民各有一個問題，哪一組回答都合適？ ① '+first.title+' ② '+second.title,
+      opts:[['A','① '+a+'　② '+b],['B','① '+x+'　② '+b],['C','① '+a+'　② '+y],['D','① '+x+'　② '+y]],
+      ans:['A'],note:first.note+' '+second.note};
+  });
+  const unused=list=>list.filter(q=>q.id!==s.practice?.id&&!seen.includes(q.id));
+  const single=unused(pool),fresh=single.length?single:unused(pairs);
+  s.practice=shuffle(fresh.length?fresh:pool.filter(q=>q.id!==s.practice?.id))[0];
+  history[key]=[...(fresh.length?seen:[]),s.practice.id];
+  s.done++;s.phase='quiz';s.attempts=0;s.layout=null;
+  save();render();
+}
+function learningHelp(q){
+  const root=originalQuestion(),topic=practiceBank.topics[topicKey()],attempt=s.attempts||0;
+  app.querySelector('.quiz-budget-note').textContent=attempt?'訂正後，再挑戰一個新情境。':'這題一次答對，就能獲得 3 點預算和一次建設機會。';
+  let help=s.practice?'<b>換個情境試試看</b><details><summary>重看原題與詳解</summary>'+escapeHTML(root.title)+studyCard(root)+'</details>':'';
+  if(attempt){
+    help+='<strong>💡 '+escapeHTML(s.practice?topic.hints[0]:clues[root.id-1])+'</strong>';
+    if(attempt>=2||s.struggles>=3){
+      help+='<p>① '+escapeHTML(s.practice?topic.label+'：找出主角想做的事。':topic.hints[0])+'<br>② '+escapeHTML(topic.hints[1])+'</p>';
+      if(s.practice && s.struggles>=4){
+        const wrong=q.opts.find(([id])=>!q.ans.includes(id));
+        help+='<p>③ 先排除「'+escapeHTML(wrong[1])+'」，再比較其他做法。</p>';
+      }
+    }
+    help+=attempt>=3?'<strong>讀完解說，請再選一次。</strong>'+solution(q):'<p>再試試看！</p>';
+  }
+  app.querySelector('.options').insertAdjacentHTML('beforebegin','<aside class="study hint" role="status">'+help+'</aside>');
+}
 function answerList(q,ids){
   const labels=new Map(q.opts),list=q.type.includes('排序')?'ol':'ul';
   const lines=q.type.includes('配對')
@@ -2170,15 +2205,16 @@ function reviewBook(){
   return '<section class="study"><h2>錯題回顧 · '+errors.length+' 題</h2><p>點開原題，對照你的答案與解說。'+
     '</p>'+
     errors.map(e=>{
-      const q=qs.find(item=>item.id===e.id);
+      const q=e.question||qs.find(item=>item.id===e.id);
       return q?'<details><summary>第 '+e.round+' 題 · '+escapeHTML(q.type)+' ｜ '+escapeHTML(q.title)+'</summary>'+studyCard(q,e)+'</details>':'';
     }).join('')+'</section>';
 }
 function answer(correct,picks){
   if(s.phase!=='quiz')return;
-  const q=qs[s.order[s.idx]],n=s.attempts||0;
+  const q=currentQuestion(),n=s.attempts||0;
   if(!correct){
-    if(!n)(s.errors??=[]).push({id:q.id,round:s.done+1,picks:[...picks]});
+    s.struggles=(s.struggles||0)+1;
+    if(!n)(s.errors??=[]).push({id:q.id,question:s.practice||null,round:s.done+1,picks:[...picks]});
     s.attempts=Math.min(3,n+1);
     if(n===2){
       s.rawScore=(s.rawScore??s.score)-3;
@@ -2189,11 +2225,12 @@ function answer(correct,picks){
     return;
   }
   playSound('success');
-  if(n>=3){
-    s.phase='corrected';save();render();return;
+  if(n<3){
+    s.rawScore=(s.rawScore??s.score)+4-n;
+    s.score=Math.max(0,s.rawScore);
   }
-  s.phase='build';s.rawScore=(s.rawScore??s.score)+4-n;
-  s.score=Math.max(0,s.rawScore);s.budget+=3;save();
+  if(n){s.phase='corrected';save();render();return}
+  s.phase='build';s.budget+=3;save();
   const panel=app.querySelector('.quiz');
   panel.innerHTML='<div class="good"><h3>答對了！預算 +3</h3><p>'+escapeHTML(q.note)+'</p><button>選擇市政行動</button></div>';
   panel.querySelector('button').onclick=action;
@@ -2225,6 +2262,7 @@ function action(){
  panel.querySelector('#reserve').onclick=()=>{s.news='這次暫緩建設，居民陳情仍會保留。';next()};
 }
 function next(){
+ s.practice=null;s.struggles=0;
  s.phase="quiz";s.offers=null;s.pending=null;s.done++;s.idx++;s.wrong=0;s.attempts=0;s.layout=null;
  if(s.idx>=s.order.length){s.order=shuffle([...qs.keys()]);s.idx=0}
  if(s.stats.滿意<20)s.gameOver=true;

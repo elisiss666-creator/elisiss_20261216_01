@@ -193,6 +193,35 @@ main:has(.deck) .map,.reader:has(.deck) .quiz-budget-note{display:none}
 .reader .options select{width:100%;min-height:44px}
 .reader .quiz-budget-note{font-size:15px}
 @media(min-width:900px) and (orientation:landscape){.quiz.reader{max-height:calc(100dvh - 136px);overflow-y:auto;scroll-padding:12px}}
+</style><style>
+.reasons{display:grid;gap:10px;margin:12px 0 18px}
+.reasons>div{display:flex;align-items:flex-start;gap:10px;background:white;padding:12px;border-radius:14px;border:1px solid #cbe1df;color:#183e56;font-size:17px;line-height:1.6;text-align:left}
+.reasons b{flex:none;color:#075b56;background:#daf5eb;border-radius:9px;padding:3px 6px;font-size:14px}
+.reasons>div:nth-child(2) b{background:#dcedff;color:#205789}
+.reasons>div:nth-child(3) b{background:#fff0ce;color:#814b09}
+.quiz:has(.winNote):before,.quiz:has(.offerTitle):before{display:none}
+.won,.offerTitle{display:flex;justify-content:space-between;align-items:center;gap:4px;background:linear-gradient(120deg,#105768,#128477);color:white;padding:12px;border-radius:14px;font-size:19px}
+.won b,.offerTitle b,.build-copy em{background:#ffebac;color:#73400b;font-weight:700;font-size:15px;font-style:normal;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.winNote h3{margin:16px 0 5px;color:#145368}.winNote button{width:100%}
+main:has(.offerTitle) .quiz{padding:10px;max-height:none;display:grid;gap:9px}
+.quiz .offerTitle{padding:7px 10px;font-size:18px}
+.quiz:has(.offerTitle) .appeal-copy{margin:0;padding:6px 9px;font-size:15px;line-height:1.4;border-radius:12px}
+.quiz:has(.offerTitle) .option.build{margin:0;padding:6px 9px;gap:9px;line-height:1.32;font-size:15px;font-weight:500;box-shadow:0 3px #acd1cb;background:#fff;border:1px solid #a9cec9;border-radius:14px}
+.quiz .build-copy{flex:1;display:grid;gap:2px}
+.build-copy strong{display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#134761}
+.build-copy em{font-size:14px;padding:2px 7px}
+.quiz .build-copy small{font-size:13px;color:#066960;font-weight:700}
+.quiz .build-thumb{width:clamp(58px,5.2vw,86px);height:clamp(58px,5.2vw,86px)}
+.quiz #reserve{min-height:36px;margin:0;padding:6px;text-align:center;background:#e3f1f6;color:#145368;font-size:15px}
+@media(min-width:900px){
+main:has(.offerTitle){grid-template-columns:minmax(0,1fr) clamp(390px,35vw,570px)}
+main:has(.offerTitle) .city-board{min-width:0}
+}
+@media(min-width:900px) and (max-height:800px){
+main:has(.offerTitle) .quiz{gap:7px;padding:8px}
+.quiz:has(.offerTitle) .option.build{padding:5px 7px}
+.quiz .build-thumb{width:60px;height:60px}
+}
 </style></head><body><p id="cloud-status" role="status" hidden></p><div id="app"></div><script>
 const gameSounds={"success": "art/inline-media/f279cf05d5acbd83199b.mp3", "retry": "art/inline-media/931b1b3805499ff4f17d.mp3", "place": "art/inline-media/9ef96220f24c1a7cb138.mp3", "finish": "art/inline-media/625c9dcb01304371b4cf.mp3", "page": "art/inline-media/e162eb70faafa4de2582.mp3"};
 const buildingArt=["art/inline-media/a8949a20545cba2a3efa.png", "art/inline-media/373b6a6fc60180ed9856.png", "art/inline-media/a08a6bfada6969435ca0.png", "art/inline-media/6f7b796b98a405d0466e.png", "art/inline-media/fef8abbff5b54e1754ab.png", "art/inline-media/bcc4662cb3dd65e43f24.png", "art/inline-media/5ce3b05e573a8feb7eea.png", "art/inline-media/2fad642d3bb23df23e0e.png"];
@@ -907,11 +936,11 @@ if(s.served.length>=25&&!Number.isInteger(s.pendingThanks)){
   if(refreshed!==s.practice){s.practice=refreshed;save()}
   const q=currentQuestion();app.innerHTML=`<header><b>🏛️ 城市小市長</b><button class="home-link" onclick="goHome()">⌂ 回首頁</button><button id="pause-game" class="sound-toggle" onclick="pauseGame()">Ⅱ 暫停・音量</button><span>市政回合 ${s.done+1}　｜　已解決 ${s.served.length}/25 件　｜　預算 💰${s.budget}</span></header><div class="stats">${Object.entries(s.stats).map(([k,v])=>`<span>${k} ${v}</span>`).join('')}</div><main><section class="map"><div class="map-heading"><h2>河灣市</h2><span>居民心願 ${letters.filter(fulfilled).length}／25</span></div>${letterCard()}${cityMap()}<p class="map-update" aria-live="polite">${s.news||`已建設 ${s.buildings.length} 處。每塊空地可承接一件委託。`}</p></section><section class="quiz"><small class="question-tag">第 ${s.done+1} 題 · ${q.type.split('／')[0]}</small><h2>${q.title}</h2><div class="options"></div><div id="feedback"></div><p class="quiz-budget-note">一次答對本題可獲得 3 點市府預算，用來回應居民心願。</p></section></main>`;if(s.tutorialPending)showTutorial();else if(Number.isInteger(s.pendingThanks))showThanksNotice();else showWishNotice();if(s.phase==="build"){action();return}
   if(s.phase==='practiceDone'){
-    app.querySelector('.quiz').innerHTML='<div class="good"><h3>練習完成！</h3><p>'+escapeHTML(q.note)+'</p><p>下一道原題一次答對，就能獲得預算和建設機會。</p><button id="next-question">前往下一題 →</button></div>';
+    app.querySelector('.quiz').innerHTML='<div class="good"><h3>練習完成！</h3>'+explainSteps(q)+'<p>下一道原題一次答對，就能獲得預算和建設機會。</p><button id="next-question">前往下一題 →</button></div>';
     app.querySelector('#next-question').onclick=next;return;
   }
   if(s.phase==='corrected'){
-    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3><p>'+escapeHTML(q.note)+'</p><p>換一個情境練習，完成後再挑戰下一道原題。</p><button id="continue">挑戰同概念新題 →</button></div>';
+    app.querySelector('.quiz').innerHTML='<div class="good"><h3>訂正完成！</h3>'+explainSteps(q)+'<p>換一個情境練習，完成後再挑戰下一道原題。</p><button id="continue">挑戰同概念新題 →</button></div>';
     app.querySelector('#continue').onclick=startPractice;return;
   }
   if(s.phase==='veto'){next();return}
@@ -987,8 +1016,13 @@ function answerList(q,ids){
     : ids.map(id=>labels.get(id));
   return '<'+list+'>'+lines.map(line=>'<li>'+escapeHTML(line)+'</li>').join('')+'</'+list+'>';
 }
+function explainSteps(q){
+ const lines=q.note.match(/[^。！？]+[。！？]?/g)||[q.note];
+ const labels=q.id===27?['可能受騙','影響信任','分清原因']:[];
+ return '<div class="reasons">'+lines.map((line,i)=>'<div><b>'+(labels[i]||String(i+1).padStart(2,'0'))+'</b><span>'+escapeHTML(line)+'</span></div>').join('')+'</div>';
+}
 function solution(q){
-  return '<div class="solution"><b>正確答案</b>'+answerList(q,q.ans)+'</div><p>'+escapeHTML(q.note)+'</p>';
+  return '<div class="solution"><b>正確答案</b>'+answerList(q,q.ans)+'</div>'+explainSteps(q);
 }
 function studyCard(q,entry){
   const options=q.opts.map(([id,text])=>'<li>'+escapeHTML(id)+'．'+escapeHTML(text)+'</li>').join('');
@@ -1031,8 +1065,8 @@ function answer(correct,picks){
   }
   s.phase='build';s.budget+=3;save();
   const panel=app.querySelector('.quiz');
-  panel.innerHTML='<div class="good"><h3>答對了！預算 +3</h3><p>'+escapeHTML(q.note)+'</p><button>選擇市政行動</button></div>';
-  panel.querySelector('button').onclick=action;
+  panel.innerHTML='<div class="winNote"><div class="won"><strong>✓ 答對了！</strong><b>市府預算 ＋3</b></div><h3>為什麼這樣選？</h3>'+explainSteps(q)+'<button>選擇市政行動 →</button></div>';
+  panel.scrollTop=0;panel.querySelector('button').onclick=action;
 }
 function showPlacement(){
   const panel=app.querySelector('.quiz');
@@ -1062,7 +1096,9 @@ function action(){
    s.offers=shuffle([target,...choices.slice(0,3)]);
  }
  const picks=s.offers.map(i=>facilities[i]);save();const panel=app.querySelector('.quiz');
- panel.innerHTML=`<small>市政會議 · 可用預算 ${s.budget}</small><h2>選一項建設，幫助${active.letter.who}</h2><p class="appeal-copy">${active.letter.who}說：「${active.letter.quote}」</p>${picks.map((f,i)=>{const buildingIndex=facilities.indexOf(f);return `<button class="option build" data-index="${i}" ${f[2]>s.budget?'disabled':''}><img class="build-thumb" src="${buildingArt[buildingIndex]}" alt=""><span class="build-copy"><b>${f[1]} · 費用 ${f[2]}</b><br>${uses[buildingIndex]}<br><small>${f[3]}</small></span></button>`}).join('')}<button class="option" id="reserve">暫緩建設，先答下一題</button>`;
+ panel.innerHTML=`<div class="offerTitle"><strong>幫${active.letter.who}選一項建設</strong><b>預算 ${s.budget}</b></div><p class="appeal-copy">${active.letter.who}說：「${active.letter.quote}」</p>${picks.map((f,i)=>{const buildingIndex=facilities.indexOf(f);return `<button class="option build" data-index="${i}" ${f[2]>s.budget?'disabled':''}><img class="build-thumb" src="${buildingArt[buildingIndex]}" alt=""><span class="build-copy"><strong>${f[1]}<em>費用 ${f[2]}</em></strong><span>${uses[buildingIndex]}</span><small>${f[3]}</small></span></button>`}).join('')}<button class="option" id="reserve">暫緩建設，先答下一題</button>`;
+ panel.scrollTop=0;
+ if(innerWidth>=900)window.scrollTo(0,0);
  panel.querySelectorAll('.build').forEach(button=>button.onclick=()=>{
   const selected=facilities.indexOf(picks[Number(button.dataset.index)]);if(selected!==target){councilBlockBuilding(facilities[selected],active);return}
   if(s.plots.filter(v=>v!=null).length>=25&&!s.plots.some((v,i)=>v!=null&&s.plotWishes[i]==null)){alert('25 塊空地已用完。');return}

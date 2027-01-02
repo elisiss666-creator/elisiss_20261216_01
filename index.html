@@ -236,6 +236,12 @@ main:has(.offerTitle) .quiz{gap:7px;padding:8px}
 .answer-letter,.answer-check{display:grid;place-items:center;flex:none;min-width:25px;height:25px;border-radius:7px;background:#e9decb;font-size:.88em}
 .answer-correct .answer-letter,.answer-check{background:#176649;color:white}
 .answer-check{border-radius:50%;font-size:1.02em}
+.answer-pick{display:inline-block;margin:4px 0 1px 6px;padding:2px 5px;border-radius:5px;background:#c5ead6;color:#144e38;font-size:.78em;font-weight:750}
+.answer-recap-list>li.answer-wrong,.answer-pairs .pair-wrong{background:#ffe9e7;border:1px solid #ce7973;color:#872722}
+.answer-wrong .answer-letter,.answer-pick.pick-wrong{background:#f6c9c5;color:#872722}
+.answer-pairs .pair-choice{grid-column:1 / -1;font-size:.88em}
+.answer-pairs .pair-choice .answer-pick{margin:0}
+.answer-pairs .pair-wrong{padding:5px 8px;border-radius:7px}
 .answer-pairs>li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:8px 9px;border-radius:10px;line-height:1.45;overflow-wrap:anywhere}
 .answer-pair-arrow{font-size:1.25em;color:#176649}
 .answer-scenario{margin-top:8px}
@@ -1018,12 +1024,13 @@ function startPractice(){
   s.practice=shuffle(fresh.length?fresh:pool.filter(q=>q.id!==s.practice?.id))[0];
   history[key]=[...(fresh.length?seen:[]),s.practice.id];
   s.done++;s.phase='quiz';s.attempts=0;s.layout=null;
+  s.lastSubmission=null;s.lastMistake=null;
   save();render();
 }
 function learningHelp(q){
   const root=originalQuestion(),topic=practiceBank.topics[topicKey()],attempt=s.attempts||0;
   app.querySelector('.quiz-budget-note').textContent=attempt?'訂正後，再挑戰一個新情境。':'完成這道練習後，就能挑戰下一道原題。';
-  let help=s.practice?'<b>換個情境試試看</b><details><summary>重看原題與詳解</summary>'+escapeHTML(root.title)+studyCard(root)+'</details>':'';
+  let help=s.practice?'<b>換個情境試試看</b><details><summary>重看原題與詳解</summary>'+answerRecap(root,{layout:[],picks:[]},[])+'</details>':'';
   if(attempt){
     help+='<strong>💡 '+escapeHTML(s.practice?(q.hints||topic.hints)[0]:clues[root.id-1])+'</strong>';
     if(attempt>=2||s.struggles>=3){
@@ -1033,27 +1040,33 @@ function learningHelp(q){
         help+='<p>③ 先排除「'+escapeHTML(wrong[1])+'」，再比較其他做法。</p>';
       }
     }
-    help+=attempt>=3?'<strong>讀完解說，請再選一次。</strong>'+answerRecap(q,s.explainedLayout||s.layout):'<p>再試試看！</p>';
+    help+=attempt>=3?'<strong>讀完解說，請再選一次。</strong>'+answerRecap(q,{layout:s.explainedLayout||s.layout,...currentSubmission(q)}):'<p>再試試看！</p>';
   }
   app.querySelector('.options').insertAdjacentHTML('beforebegin','<aside class="study hint" role="status">'+help+'</aside>');
 }
-function answerList(q,ids){
-  const labels=new Map(q.opts),list=q.type.includes('排序')?'ol':'ul';
-  const lines=q.type.includes('配對')
-    ? ids.flatMap((id,i)=>i%2?[]:[labels.get(id)+' → '+labels.get(ids[i+1])])
-    : ids.map(id=>labels.get(id));
-  return '<'+list+'>'+lines.map(line=>'<li>'+escapeHTML(line)+'</li>').join('')+'</'+list+'>';
+function currentSubmission(q,submission=s.lastSubmission){
+ return submission?.id===q.id&&submission.round===s.done+1?submission:null;
 }
-function answerRecap(q,layout=s.layout){
+function answerRecap(q,submission=currentSubmission(q),previous=undefined){
+ const layout=submission?.layout??s.layout;
+ const picks=submission?.picks??[];
+ const earlier=previous??(s.phase==='corrected'?(currentSubmission(q,s.lastMistake)?.picks??[]):[]);
  const labels=new Map(q.opts);
  const order=Array.isArray(layout)&&layout.length===labels.size&&new Set(layout).size===labels.size&&layout.every(id=>labels.has(id))
   ? layout : [...labels.keys()];
  const options=order.map(id=>[id,labels.get(id)]);
  const check='<b class="answer-check" aria-label="正確">✓</b>';
- const recapList=rows=>'<ul class="answer-recap-list">'+rows.map(([text,correct],i)=>
-  '<li'+(correct?' class="answer-correct"':'')+'><span class="answer-letter">'+
-  String.fromCharCode(65+i)+'</span><span class="answer-text">'+escapeHTML(text)+'</span>'+
-  (correct?check:'')+'</li>').join('')+'</ul>';
+ const mark=(text,wrong=false)=>'<span class="answer-pick'+(wrong?' pick-wrong':'')+'">'+escapeHTML(text)+'</span>';
+ const recapList=rows=>'<ul class="answer-recap-list">'+rows.map(([text,correct,selected,wasWrong,position],i)=>{
+  let status='';
+  if(position)status+=mark('你排第 '+position.number+' 項',position.wrong);
+  else if(selected)status+=mark(correct?'你的選擇':'× 你選錯了',!correct);
+  if(wasWrong)status+=mark(typeof wasWrong==='string'?wasWrong:'× 上次選錯',true);
+  const rowClass=correct?'answer-correct':selected||wasWrong?'answer-wrong':'';
+  return '<li class="'+rowClass+'"><span class="answer-letter">'+String.fromCharCode(65+i)+
+   '</span><div><span class="answer-text">'+escapeHTML(text)+'</span>'+status+'</div>'+
+   (correct?check:'')+'</li>';
+ }).join('')+'</ul>';
  let cards,heading='全部選項';
  const isScenario=String(q.id).includes('-pair-');
  const lastSentence=q.title.match(/[^。！？]+[？?]$/)?.[0].trim();
@@ -1063,20 +1076,36 @@ function answerRecap(q,layout=s.layout){
  if(q.type.includes('配對')){
   heading='正確配對';
   const {left}=matchingColumns(q,options);
-  cards='<ul class="answer-pairs">'+left.map(([id,text])=>
-   '<li><span class="pair-start">'+escapeHTML(text)+'</span><span class="answer-pair-arrow" aria-label="配對">→</span>'+
-   '<span class="pair-end">'+escapeHTML(labels.get(q.ans[q.ans.indexOf(id)+1]))+'</span>'+check+'</li>').join('')+'</ul>';
+  const asPairs=ids=>new Map(ids.flatMap((id,i)=>i%2||!labels.has(ids[i+1])?[]:[[id,ids[i+1]]]));
+  const yourPairs=asPairs(picks),earlierPairs=asPairs(earlier);
+  cards='<ul class="answer-pairs">'+left.map(([id,text])=>{
+   const correctId=q.ans[q.ans.indexOf(id)+1];
+   const selected=yourPairs.get(id),before=earlierPairs.get(id);
+   const wrong=selected&&selected!==correctId?selected:before&&before!==correctId?before:null;
+   const wrongLabel=wrong===selected?'× 你配錯了':'× 上次配錯';
+   return '<li><span class="pair-start">'+escapeHTML(text)+'</span><span class="answer-pair-arrow" aria-label="配對">→</span>'+
+    '<span class="pair-end">'+escapeHTML(labels.get(correctId))+'</span>'+check+
+    (selected===correctId?'<div class="pair-choice">'+mark('你的配對正確')+'</div>':'')+
+    (wrong?'<div class="pair-choice pair-wrong"><strong>'+wrongLabel+'</strong> → '+escapeHTML(labels.get(wrong))+'</div>':'')+
+    '</li>';
+  }).join('')+'</ul>';
  }else if(isScenario){
   const rows=scenarioRows(options);
   const scenes=q.title.split(' ① ')[1].split(' ② ');
   const correct=rows.find(([id])=>q.ans.includes(id))[1];
+  const selected=rows.find(([id])=>id===picks[0])?.[1];
+  const before=rows.find(([id])=>id===earlier[0])?.[1];
   cards=correct.map((answer,i)=>'<div class="answer-scenario"><strong>情境 '+(i+1)+'　'+escapeHTML(scenes[i])+'</strong>'+
-   recapList([...new Set(rows.map(row=>row[1][i]))].map(text=>[text,text===answer]))+'</div>').join('');
+   recapList([...new Set(rows.map(row=>row[1][i]))].map(text=>[text,text===answer,text===selected?.[i],text!==answer&&text===before?.[i]]))+'</div>').join('');
  }else{
   cards=recapList(options.map(([id,text])=>{
    const position=q.ans.indexOf(id);
-   const label=q.type.includes('排序')&&position>=0?(position+1)+'．'+text:text;
-   return [label,position>=0];
+   const selected=picks.indexOf(id),before=earlier.indexOf(id);
+   const ordered=q.type.includes('排序');
+   const label=ordered&&position>=0?(position+1)+'．'+text:text;
+   const orderPick=ordered&&selected>=0?{number:selected+1,wrong:selected!==position}:null;
+   const wasWrong=before>=0&&(ordered?(before!==position?'× 上次排第 '+(before+1)+' 項':''):position<0);
+   return [label,position>=0,selected>=0,wasWrong,orderPick];
   }));
  }
  return '<div class="answer-recap"><div class="recap-question">'+escapeHTML(question)+context+
@@ -1087,14 +1116,6 @@ function explainSteps(q){
  const labels=q.id===27?['可能受騙','影響信任','分清原因']:[];
  return '<div class="reasons">'+lines.map((line,i)=>'<div><b>'+(labels[i]||String(i+1).padStart(2,'0'))+'</b><span>'+escapeHTML(line)+'</span></div>').join('')+'</div>';
 }
-function solution(q){
-  return '<div class="solution"><b>正確答案</b>'+answerList(q,q.ans)+'</div>'+explainSteps(q);
-}
-function studyCard(q,entry){
-  const options=q.opts.map(([id,text])=>'<li>'+escapeHTML(id)+'．'+escapeHTML(text)+'</li>').join('');
-  return '<b>全部選項</b><ul>'+options+'</ul>'+
-    (entry?'<div class="mine"><b>你的答案</b>'+answerList(q,entry.picks)+'</div>':'')+solution(q);
-}
 function reviewBook(){
   const errors=s.errors||[];
   if(!errors.length)return '<p>錯題回顧 · '+(s.errors?'這次沒有答錯，做得好！':'舊存檔沒有錯題明細。')+'</p>';
@@ -1103,16 +1124,18 @@ function reviewBook(){
     errors.map(e=>{
       const q=refreshSavedPractice(e.question)||qs.find(item=>item.id===e.id);
       const sameOptions=e.question?q===e.question:(q.edition?e.bankVersion>=q.edition:q.followup?e.bankVersion>=5:e.bankVersion>=3||!revisedOriginalIds.has(e.id))&&e.picks.every(id=>q.opts.some(([key])=>key===id));
-      return q?'<details><summary>第 '+e.round+' 題 · '+escapeHTML(q.type)+' ｜ '+escapeHTML(q.title)+'</summary>'+studyCard(q,sameOptions?e:null)+'</details>':'';
+      return q?'<details><summary>第 '+e.round+' 題 · '+escapeHTML(q.type)+' ｜ '+escapeHTML(q.title)+'</summary>'+answerRecap(q,sameOptions?{...e,layout:e.layout??[]}:{layout:[],picks:[]},[])+'</details>':'';
     }).join('')+'</section>';
 }
 function answer(correct,picks){
   if(s.phase!=='quiz')return;
   const q=currentQuestion(),n=s.attempts||0;
+  s.lastSubmission={id:q.id,round:s.done+1,picks:[...picks],layout:s.layout?[...s.layout]:null};
   if(!correct){
+    s.lastMistake=s.lastSubmission;
     s.explainedLayout=n>=2&&s.layout?[...s.layout]:null;
     s.struggles=(s.struggles||0)+1;
-    if(!n)(s.errors??=[]).push({id:q.id,question:s.practice||null,bankVersion:9,round:s.done+1,picks:[...picks]});
+    if(!n)(s.errors??=[]).push({id:q.id,question:s.practice||null,bankVersion:9,round:s.done+1,picks:[...picks],layout:s.lastSubmission.layout});
     s.attempts=Math.min(3,n+1);
     if(n===2){
       s.rawScore=(s.rawScore??s.score)-3;
@@ -1183,7 +1206,7 @@ function startReviewRound(){
  s.idx=0;
 }
 function next(){
- s.practice=null;s.struggles=0;
+ s.practice=null;s.struggles=0;s.lastSubmission=null;s.lastMistake=null;
  s.phase="quiz";s.offers=null;s.pending=null;s.done++;s.idx++;s.wrong=0;s.attempts=0;s.layout=null;
  if(s.idx>=s.order.length)startReviewRound();
  if(s.stats.滿意<20)s.gameOver=true;

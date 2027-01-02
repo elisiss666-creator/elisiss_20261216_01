@@ -167,9 +167,12 @@ main:has(.deck) .map,.reader:has(.deck) .quiz-budget-note{display:none}
 .deck .tile:nth-child(even){background:linear-gradient(white,#ffebc2);border-color:#efbd68;box-shadow:0 4px #dda653}
 .deck .tile b{background:#175875;color:white;border-radius:50%;flex:0 0 30px;text-align:center;line-height:30px}
 .deck [data-group="0"]{--c:#08745f}.deck [data-group="1"]{--c:#784595}.deck [data-group="2"]{--c:#ae4425}.deck [data-group="3"]{--c:#2054ac}
-.deck .tile[data-group]:not([data-group=""]){border-color:var(--c);box-shadow:0 4px var(--c)}
-.deck .tile b{background:var(--c,#175875)}
-.deck .tile[aria-pressed=true]:nth-child(odd),.deck .scenario .tile[aria-pressed=true]{background:#125b70;color:white;outline:3px solid #ffb636}
+.deck .tile[data-group]:not([data-group=""]){background:var(--c);border-color:var(--c);color:white;box-shadow:inset 0 -4px #0003}
+.deck .tile[data-group]:not([data-group=""])>b{background:white;color:var(--c)}
+.deck .tile[data-active="true"],.deck .scenario .tile[aria-pressed=true]{background:#125b70;color:white;outline:3px solid #ffb636}
+.deck .tile .pair-state{display:none;margin-inline-start:auto;font-size:.7em;white-space:nowrap;border-radius:7px;padding:3px 5px;background:#0004}
+.deck .tile[data-group]:not([data-group=""]) .pair-state,.deck .tile[data-active="true"] .pair-state{display:block}
+.quiz.reader .option[data-key][aria-pressed="true"]{background:#125b70;color:white;border-color:#125b70;box-shadow:inset 0 0 0 2px #ffce68;font-weight:800}
 .deckFoot{display:flex;gap:12px;margin-top:6px}.deckFoot button{padding:10px 20px}.deckFoot button+button{flex:1}.deckFoot button:disabled{opacity:.55}
 @media(max-width:700px){.deck .tray{gap:9px}.deck .tile{padding:6px;gap:4px}.deck .tile b{flex-basis:22px;line-height:22px}.quiz.reader:has(.deck){max-height:none}}
 </style><style>
@@ -224,12 +227,19 @@ main:has(.offerTitle) .quiz{gap:7px;padding:8px}
 }
 </style><style>
 .answer-recap{color:#17435a;margin:12px 0}
-.answer-recap-list{list-style:none;padding:0;margin:7px 0;display:grid;gap:6px}
-.answer-recap-list>li{margin:0;padding:8px 10px;background:#fff;border:1px solid #cedfe5;border-radius:9px;line-height:1.45;overflow-wrap:anywhere}
-.answer-recap-list>li.answer-correct{background:#ddf5e3;border-color:#88c59d;color:#155534}
-.answer-recap-list b{margin-inline-end:4px}
-.answer-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.recap-question{margin:0 0 12px;padding:10px 12px;border-inline-start:4px solid #bd8e32;border-radius:8px;background:#fff6df;color:#153e55;font-size:1.06em;font-weight:750}
+.recap-context{margin:6px 0 0;font-size:.88em;font-weight:500}
+.recap-context summary{cursor:pointer}
+.answer-recap-list,.answer-pairs{list-style:none;padding:0;margin:7px 0;display:grid;gap:6px}
+.answer-recap-list>li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:7px 9px;background:#f5f0e6;border:1px solid #e4dac8;border-radius:10px;color:#534b3c;line-height:1.45;overflow-wrap:anywhere}
+.answer-recap-list>li.answer-correct,.answer-pairs>li{background:#e0f4e8;border:1px solid #82c09e;color:#124e39;font-weight:800}
+.answer-letter,.answer-check{display:grid;place-items:center;flex:none;min-width:25px;height:25px;border-radius:7px;background:#e9decb;font-size:.88em}
+.answer-correct .answer-letter,.answer-check{background:#176649;color:white}
+.answer-check{border-radius:50%;font-size:1.02em}
+.answer-pairs>li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:8px 9px;border-radius:10px;line-height:1.45;overflow-wrap:anywhere}
+.answer-pair-arrow{font-size:1.25em;color:#176649}
 .answer-scenario{margin-top:8px}
+@media(max-width:450px){.answer-pairs>li{gap:5px;padding:7px}.deck .tile .pair-state{padding:2px 3px}.deck .tile[data-group]:not([data-group=""]){flex-wrap:wrap}}
 </style></head><body><p id="cloud-status" role="status" hidden></p><div id="app"></div><script>
 const gameSounds={"success": "art/inline-media/f279cf05d5acbd83199b.mp3", "retry": "art/inline-media/931b1b3805499ff4f17d.mp3", "place": "art/inline-media/9ef96220f24c1a7cb138.mp3", "finish": "art/inline-media/625c9dcb01304371b4cf.mp3", "page": "art/inline-media/e162eb70faafa4de2582.mp3"};
 const buildingArt=["art/inline-media/a8949a20545cba2a3efa.png", "art/inline-media/373b6a6fc60180ed9856.png", "art/inline-media/a08a6bfada6969435ca0.png", "art/inline-media/6f7b796b98a405d0466e.png", "art/inline-media/fef8abbff5b54e1754ab.png", "art/inline-media/bcc4662cb3dd65e43f24.png", "art/inline-media/5ce3b05e573a8feb7eea.png", "art/inline-media/2fad642d3bb23df23e0e.png"];
@@ -352,8 +362,11 @@ function showQuestion(q) {
         const index=l?n:left.findIndex(([id])=>links.get(id)===k);
         const paired=l?links.has(k):index>=0;
         el.firstChild.textContent=index<0?'？':index+1;
+        const waiting=l&&active===k;
         el.dataset.group=paired?index:'';
-        el.setAttribute('aria-pressed',l?active===k:paired);
+        el.dataset.active=String(waiting);
+        el.lastChild.textContent=waiting?'待配對':'已配對';
+        el.setAttribute('aria-pressed',waiting||paired);
       });
       tip.textContent=links.size+' / '+left.length+'　'+(active?'再點右邊的卡片。':links.size===left.length?'檢查編號，確認後送出。':'先點左邊，再點右邊。配錯可以重選。');
       send.disabled=links.size!==left.length||!!active;
@@ -368,7 +381,7 @@ function showQuestion(q) {
         }else{tip.textContent='請先點左邊的卡片，再點右邊。';return}
         refresh()
       });
-      make(el,'b','');make(el,'span',label);cards.push([el,k,l,n])
+      make(el,'b','');make(el,'span',label);make(el,'small','','pair-state');cards.push([el,k,l,n])
     }));
     clear.onclick=()=>{links.clear();active=null;refresh()};
     send.onclick=()=>answer(left.every(([k])=>links.get(k)===q.ans[q.ans.indexOf(k)+1]),left.flatMap(([k])=>[k,links.get(k)]));
@@ -1036,20 +1049,28 @@ function answerRecap(q,layout=s.layout){
  const order=Array.isArray(layout)&&layout.length===labels.size&&new Set(layout).size===labels.size&&layout.every(id=>labels.has(id))
   ? layout : [...labels.keys()];
  const options=order.map(id=>[id,labels.get(id)]);
- function recapList(rows){
-  return '<ul class="answer-recap-list">'+rows.map(([text,correct])=>
-   '<li'+(correct?' class="answer-correct"':'')+'>'+
-   (correct?'<b aria-label="正確">✓</b> ':'')+escapeHTML(text)+'</li>').join('')+'</ul>';
- }
- let cards;
+ const check='<b class="answer-check" aria-label="正確">✓</b>';
+ const recapList=rows=>'<ul class="answer-recap-list">'+rows.map(([text,correct],i)=>
+  '<li'+(correct?' class="answer-correct"':'')+'><span class="answer-letter">'+
+  String.fromCharCode(65+i)+'</span><span class="answer-text">'+escapeHTML(text)+'</span>'+
+  (correct?check:'')+'</li>').join('')+'</ul>';
+ let cards,heading='全部選項';
+ const isScenario=String(q.id).includes('-pair-');
+ const lastSentence=q.title.match(/[^。！？]+[？?]$/)?.[0].trim();
+ const question=isScenario?'兩個情境各選一個答案。':q.title.length>60&&lastSentence?lastSentence:q.title;
+ const context=!isScenario&&question!==q.title
+  ? '<details class="recap-context"><summary>查看完整題目</summary>'+escapeHTML(q.title)+'</details>' : '';
  if(q.type.includes('配對')){
-  const {left,right}=matchingColumns(q,options);
-  const numbers=new Map(left.flatMap(([id],i)=>[[id,i+1],[q.ans[q.ans.indexOf(id)+1],i+1]]));
-  cards='<div class="answer-columns">'+[left,right].map(col=>recapList(col.map(([id,text])=>[numbers.get(id)+'．'+text,numbers.has(id)]))).join('')+'</div>';
- }else if(String(q.id).includes('-pair-')){
+  heading='正確配對';
+  const {left}=matchingColumns(q,options);
+  cards='<ul class="answer-pairs">'+left.map(([id,text])=>
+   '<li><span class="pair-start">'+escapeHTML(text)+'</span><span class="answer-pair-arrow" aria-label="配對">→</span>'+
+   '<span class="pair-end">'+escapeHTML(labels.get(q.ans[q.ans.indexOf(id)+1]))+'</span>'+check+'</li>').join('')+'</ul>';
+ }else if(isScenario){
   const rows=scenarioRows(options);
+  const scenes=q.title.split(' ① ')[1].split(' ② ');
   const correct=rows.find(([id])=>q.ans.includes(id))[1];
-  cards=correct.map((answer,i)=>'<div class="answer-scenario"><strong>情境 '+(i+1)+'</strong>'+
+  cards=correct.map((answer,i)=>'<div class="answer-scenario"><strong>情境 '+(i+1)+'　'+escapeHTML(scenes[i])+'</strong>'+
    recapList([...new Set(rows.map(row=>row[1][i]))].map(text=>[text,text===answer]))+'</div>').join('');
  }else{
   cards=recapList(options.map(([id,text])=>{
@@ -1058,7 +1079,8 @@ function answerRecap(q,layout=s.layout){
    return [label,position>=0];
   }));
  }
- return '<div class="answer-recap"><strong>全部選項</strong>'+cards+'</div>'+explainSteps(q);
+ return '<div class="answer-recap"><div class="recap-question">'+escapeHTML(question)+context+
+  '</div><strong>'+heading+'</strong>'+cards+'</div>'+explainSteps(q);
 }
 function explainSteps(q){
  const lines=q.note.match(/[^。！？]+[。！？]?/g)||[q.note];
